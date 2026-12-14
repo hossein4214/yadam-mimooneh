@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>یادم می‌مونه</title>
+<meta name="claude:search" content="بازی تمرین حافظه‌ی شنیداری به زبان فارسی برای به خاطر سپردن اسم و فامیل آدم‌ها، آدرس و شماره‌ی تلفن و پیام‌های تلفنی. بازیکن معرفی آدم‌ها و تماس‌ها را می‌شنود، بعد از یک سرگرمی کوتاه آن‌ها را به یاد می‌آورد و سطحش بالا می‌رود. شبیه برنامه‌های تمرین مغز با کارت‌های چهره، تماس تلفنی و تمرین روزانه.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap" rel="stylesheet" media="print">
+<style>
+/* VOICE everyday learning, warm and encouraging, a coach not a test
+   IDEA a Persian tiled courtyard where you meet people: lapis and turquoise tilework, saffron for the moment to remember
+   PICTURE the live game stage: faces of the people you meet, the ringing phone, the message bubble
+   COLOUR white ground, lapis #1d3a8f dominant, turquoise #0f9ea3 support, saffron #f0a30a accent; night lapis #0b1230
+   TYPE Vazirmatn 900 display + Vazirmatn 400/500 text
+   LAYOUT laptop: header row, stage card full width with side column of tips; phone: header, stage, controls stacked */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1230);
+--ink:light-dark(#141a33,#eef1fb);
+--mute:light-dark(#545b78,#aeb6d6);
+--lap:light-dark(#1d3a8f,#7d9bff);
+--lapd:light-dark(#152c6e,#a9bcff);
+--lapbg:light-dark(#1d3a8f,#2747b3);
+--tq:light-dark(#0f9ea3,#3fd0d4);
+--tqs:light-dark(#e3f6f6,#10343f);
+--saf:light-dark(#f0a30a,#ffc043);
+--safs:light-dark(#fff3d6,#3a2c0a);
+--card:light-dark(#f5f7fd,#131c44);
+--line:light-dark(#d9deef,#26315f);
+--ok:light-dark(#11875d,#4fd69c);
+--oks:light-dark(#e2f5ec,#10392b);
+--bad:light-dark(#c2343f,#ff7d86);
+--bads:light-dark(#fbe7e8,#401820);
+--onlap:#ffffff;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 Vazirmatn,Tahoma,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header.top{background:var(--lapbg);color:var(--onlap);position:relative;overflow:hidden}
+header.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+.tiles{position:absolute;inset:0;opacity:.16;pointer-events:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:-.01em;background:none;border:0;padding:0;cursor:pointer;color:inherit;position:relative}
+.brand svg{width:34px;height:34px;flex:none}
+nav.tabs{display:flex;gap:4px;margin-inline-start:auto;flex-wrap:wrap;position:relative}
+nav.tabs button{background:transparent;border:0;color:#dfe6ff;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:500;font-size:15px;min-height:40px}
+nav.tabs button[aria-current=true]{background:#ffffff;color:#1d3a8f}
+nav.tabs button:hover:not([aria-current=true]){background:rgba(255,255,255,.14)}
+nav.tabs button:focus-visible,.btn:focus-visible,.opt:focus-visible,.chip:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+main{padding-block:22px 56px}
+h1,h2,h3{line-height:1.25;margin:0 0 .4em;letter-spacing:-.01em}
+h1{font-size:clamp(28px,4.2vw,42px);font-weight:900}
+h2{font-size:clamp(22px,3vw,30px);font-weight:800}
+h3{font-size:19px;font-weight:800}
+p{margin:0 0 .8em}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:14px;border:2px solid transparent;background:var(--lapbg);color:var(--onlap);font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;transition:transform .08s}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:transparent;color:var(--lap);border-color:var(--lap)}
+.btn.ghost{background:transparent;color:var(--mute);border-color:var(--line)}
+.btn.saf{background:var(--saf);color:#1b1400}
+.btn.tq{background:var(--tq);color:#ffffff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn svg{width:20px;height:20px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border-radius:24px;overflow:hidden;background:var(--lapbg);color:var(--onlap)}
+.hero .txt{padding:clamp(20px,3.5vw,36px);display:flex;flex-direction:column;justify-content:center}
+.hero h1{color:#fff}
+.hero p{color:#dfe6ff;font-size:17px}
+.hero .pic{background:#0f9ea3;min-height:250px;position:relative}
+.hero .pic svg{position:absolute;inset:0;width:100%;height:100%}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+.steps span{background:rgba(255,255,255,.14);border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px}
+.mode{display:flex;flex-direction:column;gap:6px;text-align:start;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:18px;transition:border-color .15s}
+.mode:hover{border-color:var(--lap)}
+.mode .ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:4px}
+.mode .ico svg{width:30px;height:30px}
+.mode b{font-size:18px}
+.mode small{color:var(--mute);font-size:14px;line-height:1.6}
+.lvl{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:8px;font-size:14px;color:var(--mute)}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--tq);border-radius:99px}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:16px}
+.mission{background:var(--safs);border-color:transparent}
+.mission h3{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-size:14px;background:var(--tqs);color:var(--ink);border:0}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}
+.stats3 b{display:block;font-size:28px;font-weight:900;color:var(--lap);line-height:1.2}
+.stats3 span{font-size:13px;color:var(--mute)}
+/* game stage */
+.stage{border-radius:24px;border:1px solid var(--line);background:var(--card);overflow:hidden}
+.stagehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;background:var(--lapbg);color:#fff}
+.stagehead b{font-size:17px}
+.stagehead .sp{margin-inline-start:auto;display:flex;gap:8px;align-items:center;font-size:14px;color:#dfe6ff}
+.dots{display:flex;gap:5px}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+.dots i.on{background:var(--saf)}
+.dots i.done{background:#fff}
+.stagebody{padding:clamp(16px,3vw,30px);display:grid;gap:18px;justify-items:center;text-align:center}
+.face{width:min(180px,44vw);aspect-ratio:1;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 0 0 6px var(--bg),0 0 0 8px var(--line)}
+.face svg{width:100%;height:100%;display:block}
+.face.sm{width:64px;box-shadow:0 0 0 3px var(--bg)}
+.ctx{font-size:15px;color:var(--mute);margin-top:-6px}
+.bubble{position:relative;max-width:560px;width:100%;background:var(--bg);border:2px solid var(--line);border-radius:22px;padding:16px 20px;min-height:76px;font-size:clamp(18px,2.6vw,22px);font-weight:500;line-height:1.8;display:grid;place-items:center}
+.bubble.talk{border-color:var(--tq)}
+.bubble .blur{filter:blur(7px);user-select:none}
+.wave{display:flex;gap:4px;align-items:center;height:30px}
+.wave i{width:5px;border-radius:3px;background:var(--tq);height:8px}
+.bubble.talk .wave i{animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.12s}.wave i:nth-child(3){animation-delay:.24s}.wave i:nth-child(4){animation-delay:.36s}.wave i:nth-child(5){animation-delay:.48s}
+@keyframes wv{0%,100%{height:8px}50%{height:28px}}
+.tip{background:var(--safs);border-radius:16px;padding:12px 16px;text-align:start;max-width:560px;width:100%;font-size:15.5px}
+.tip b{color:var(--ink)}
+.say{font-size:18px;font-weight:700;color:var(--lap)}
+.qform{display:grid;gap:12px;width:100%;max-width:520px}
+.qform label{display:grid;gap:4px;text-align:start;font-weight:700;font-size:15px}
+.field{display:flex;gap:8px}
+.field input{flex:1}
+input[type=text],input[type=tel],select{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;font-size:18px}
+input:focus,select:focus{outline:none;border-color:var(--lap)}
+.mic{width:48px;min-height:48px;padding:0;border-radius:12px;flex:none}
+.mic.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:560px}
+.opt{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);padding:10px 14px;font-size:17px;font-weight:500;cursor:pointer;text-align:center}
+.opt:hover:not(:disabled){border-color:var(--lap)}
+.opt.sel{border-color:var(--lap);background:var(--tqs)}
+.opt.right{border-color:var(--ok);background:var(--oks)}
+.opt.wrong{border-color:var(--bad);background:var(--bads)}
+.opt:disabled{cursor:default}
+.fb{border-radius:16px;padding:12px 16px;width:100%;max-width:560px;text-align:start;font-size:16px}
+.fb.ok{background:var(--oks)}
+.fb.no{background:var(--bads)}
+.fb.mid{background:var(--safs)}
+.fb b{font-size:17px}
+.q{font-size:clamp(19px,2.8vw,24px);font-weight:800;max-width:600px}
+.route{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:640px}
+.route span{background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:4px 10px;font-size:14px}
+.route span.got{border-style:solid;border-color:var(--tq);background:var(--tqs)}
+.route span.miss{border-style:solid;border-color:var(--bad);background:var(--bads)}
+.phone{width:min(230px,60vw);border-radius:34px;background:var(--lapd);padding:14px;color:#fff;box-shadow:0 0 0 4px var(--line)}
+.phone .scr{border-radius:24px;background:linear-gradient(#21409c,#0f9ea3);padding:26px 12px 18px;display:grid;gap:10px;justify-items:center;text-align:center}
+.phone .who{font-weight:800;font-size:18px}
+.phone .num{font-size:14px;opacity:.85;direction:ltr}
+.ring{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.ring svg{width:38px;height:38px}
+.ringing .ring{animation:rg 1s ease-in-out infinite}
+@keyframes rg{0%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}}
+.big{font-size:clamp(40px,8vw,64px);font-weight:900;line-height:1.1;color:var(--lap)}
+.math{font-size:clamp(30px,6vw,44px);font-weight:900;direction:ltr}
+.timer{height:6px;width:100%;max-width:420px;background:var(--line);border-radius:9px;overflow:hidden}
+.timer i{display:block;height:100%;background:var(--saf);width:100%}
+.res{display:grid;gap:10px;width:100%;max-width:640px;text-align:start}
+.res .it{display:flex;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.res .it .mk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;flex:none;color:#fff}
+.mk.y{background:var(--ok)}.mk.n{background:var(--bad)}.mk.h{background:var(--saf);color:#1b1400}
+.stars{display:flex;gap:6px;justify-content:center}
+.stars svg{width:44px;height:44px}
+.lvup{font-weight:800;color:var(--ok)}
+.lvdn{font-weight:800;color:var(--bad)}
+.tech{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tech .card ol,.tech .card ul{margin:0;padding-inline-start:22px}
+.tech li{margin-bottom:8px}
+.tbig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.tbig div{background:var(--lapbg);color:#fff;border-radius:16px;padding:14px;text-align:center}
+.tbig b{display:block;font-size:30px;font-weight:900;line-height:1.2;color:var(--saf)}
+.tbig span{font-size:14px;color:#dfe6ff}
+.hist{display:grid;gap:8px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14px}
+.hrow .bar{height:14px}
+.hrow .bar i.d{background:var(--saf)}
+.set{display:grid;gap:14px;max-width:640px}
+.set .card{display:grid;gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 14px;min-height:44px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--lap);background:var(--lapbg);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
+.note{font-size:14px;color:var(--mute)}
+.toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bads);padding:10px 12px;border-radius:12px}
+@media (max-width:760px){
+.hero{grid-template-columns:minmax(0,1fr)}
+.hero .pic{min-height:190px;order:-1}
+.modes{grid-template-columns:minmax(0,1fr)}
+.two,.tech{grid-template-columns:minmax(0,1fr)}
+.tbig{grid-template-columns:repeat(2,minmax(0,1fr))}
+nav.tabs{margin-inline-start:0;width:100%}
+nav.tabs button{flex:1;padding:8px 6px;font-size:14px}
+}
+@media (max-width:420px){.opts{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="tiles" aria-hidden="true"><defs><pattern id="tl" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 4 L52 28 L28 52 L4 28Z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="28" cy="28" r="6" fill="#fff"/><circle cx="0" cy="0" r="5" fill="#fff"/><circle cx="56" cy="0" r="5" fill="#fff"/><circle cx="0" cy="56" r="5" fill="#fff"/><circle cx="56" cy="56" r="5" fill="#fff"/></pattern></defs><rect width="100%" height="100%" fill="url(#tl)"/></svg>
+<div class="wrap">
+<button class="brand" data-nav="home" aria-label="صفحه‌ی اصلی">
+<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f0a30a"/><path d="M14 27c-2-2-3-4.6-3-7.6C11 13.6 15 10 20.2 10 25.4 10 29 13.8 29 18.6c0 3.4-1.8 5-3.4 6.4-1.3 1.1-1.8 2-1.8 3.6 0 2-1.6 3.4-3.6 3.4" fill="none" stroke="#1d3a8f" stroke-width="3" stroke-linecap="round"/><path d="M17 19.5c0-2 1.4-3.5 3.3-3.5s3.2 1.4 3.2 3.2" fill="none" stroke="#1d3a8f" stroke-width="2.6" stroke-linecap="round"/></svg>
+یادم می‌مونه
+</button>
+<nav class="tabs" aria-label="بخش‌ها">
+<button data-nav="home">خانه</button>
+<button data-nav="tech">فنون</button>
+<button data-nav="prog">پیشرفت</button>
+<button data-nav="set">تنظیمات</button>
+</nav>
+</div>
+</header>
+<main class="wrap" id="view" aria-live="polite"></main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+{const gf=document.getElementById('gf');if(gf)gf.media='all'}
+/* ---------- utilities ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const view=$('#view');
+const FA='۰۱۲۳۴۵۶۷۸۹';
+const fa=x=>String(x).replace(/[0-9]/g,d=>FA[d]);
+const toLat=s=>String(s).replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sampleK=(a,k)=>shuffle(a).slice(0,k);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function norm(s){
+  return String(s).trim()
+  .replace(/[ً-ٰٟـ]/g,'')
+  .replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ةۀ]/g,'ه').replace(/ؤ/g,'و')
+  .replace(/[أإآ]/g,'ا').replace(/ئی/g,'یی').replace(/ئ/g,'ی')
+  .replace(/^(آقای|اقای|خانم|دکتر)\s+/,'')
+  .replace(/[\s‌‏‎.،,\-]/g,'');
+}
+function lev(a,b){
+  const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+  let p=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+  return p[n];
+}
+/* 2 = exact, 1 = small spelling slip, 0 = wrong */
+function match(input,target){
+  const a=norm(input),b=norm(target);
+  if(!a)return 0;
+  if(a===b)return 2;
+  const d=lev(a,b);
+  if(b.length>=4&&d<=1)return 1;
+  if(b.length>=7&&d<=2)return 1;
+  return 0;
+}
+const ONES=['صفر','یک','دو','سه','چهار','پنج','شش','هفت','هشت','نه'];
+const TEENS=['ده','یازده','دوازده','سیزده','چهارده','پانزده','شانزده','هفده','هجده','نوزده'];
+const TENS=['','','بیست','سی','چهل','پنجاه','شصت','هفتاد','هشتاد','نود'];
+const HUND=['','صد','دویست','سیصد','چهارصد','پانصد','ششصد','هفتصد','هشتصد','نهصد'];
+function words(n){
+  n=Math.floor(n);
+  if(n<10)return ONES[n];
+  if(n<20)return TEENS[n-10];
+  if(n<100)return TENS[Math.floor(n/10)]+(n%10?' و '+ONES[n%10]:'');
+  if(n<1000)return HUND[Math.floor(n/100)]+(n%100?' و '+words(n%100):'');
+  return words(Math.floor(n/1000))+' هزار'+(n%1000?' و '+words(n%1000):'');
+}
+const gWords=g=>g.length>1&&g[0]==='0'?'صفر '+gWords(g.slice(1)):words(+g);
+const ORD=['','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم'];
+
+/* ---------- content ---------- */
+const GENERIC='به یک «%» که می‌شناسی فکر کن و او را کنار این آدم تصور کن.';
+const MALE=[['آرش','آرش کمانگیر؛ او را با تیر و کمان تصور کن.'],['کاوه','کاوه‌ی آهنگر؛ پرچم به دست.'],['فرهاد','فرهاد کوهکن؛ با کلنگ روی کوه.'],['بهرام','بهرام گور؛ شکارچی سوار بر اسب.'],['سینا','ابن‌سینا؛ با روپوش پزشکی.'],['نیما','نیما یوشیج؛ با دفتر شعر.'],['بهزاد','بهزاد نقاش؛ قلم‌مو در دستش.'],['کیوان','کیوان یعنی زحل؛ حلقه‌ای دور سرش.'],['امید','امید؛ چراغی روشن در دستش.'],['پیمان','پیمان یعنی قول؛ در حال دست دادن.'],['شاهین','شاهین؛ پرنده‌ای شکاری روی شانه‌اش.'],['سعید','سعید یعنی خوشبخت؛ لبخند خیلی بزرگ.'],['میلاد','میلاد یعنی تولد؛ کیک تولد در دستش.'],['پویا','پویا یعنی پرتحرک؛ در حال دویدن.'],['کوروش','کوروش؛ تاج پادشاهی بر سرش.'],['مهران','مهر یعنی خورشید؛ آفتاب پشت سرش.'],['وحید','وحید یعنی یگانه؛ عدد یک روی پیراهنش.'],['آرمان','آرمان یعنی آرزو؛ ستاره‌ی دنباله‌دار.'],['سهراب','سهراب؛ پهلوان جوان شاهنامه.'],['بیژن','بیژن و منیژه؛ او را ته چاه تصور کن!'],['رضا',''],['علی',''],['حسین',''],['مهدی',''],['محمد',''],['حمید',''],['مجید',''],['مسعود',''],['احسان',''],['رامین',''],['ناصر',''],['هادی','']];
+const FEMALE=[['نرگس','گل نرگس در دستش.'],['نیلوفر','گل نیلوفر روی آب.'],['یاسمن','بوی گل یاس دورش.'],['ستاره','ستاره‌ای درخشان بالای سرش.'],['پروانه','پروانه‌ای روی شانه‌اش.'],['بهاره','شکوفه‌های بهاری دورش.'],['سپیده','طلوع خورشید پشت سرش.'],['شیرین','جعبه‌ی شیرینی در دستش.'],['ترانه','در حال آواز خواندن.'],['رویا','ابرهای خیال بالای سرش.'],['کیمیا','شیشه‌ی معجون جادویی.'],['مهتاب','ماه کامل پشت سرش.'],['لاله','گل لاله‌ی سرخ.'],['شقایق','دشتی پر از شقایق.'],['باران','چتر زیر باران.'],['دریا','موج دریا پشت سرش.'],['مریم','گل مریم در گلدان.'],['الهام','لامپ روشن بالای سرش.'],['پریسا','بال‌های پری پشتش.'],['مژگان','مژه‌های خیلی بلند.'],['ریحانه','دسته‌ای ریحان خوشبو.'],['فرشته','بال‌های سفید فرشته.'],['نسرین','گل نسرین سفید.'],['لیلا','لیلی و مجنون؛ یک قصه‌ی عاشقانه.'],['سارا',''],['زهرا',''],['فاطمه',''],['مینا',''],['نازنین',''],['سمیرا',''],['مهسا',''],['هانیه',''],['آیدا','']];
+const LAST=[['آهنگر','آهنگر آهن می‌کوبد؛ پتک در دستش.'],['نجار','نجار؛ اره و تخته‌ی چوب.'],['زرگر','زرگر طلا می‌سازد؛ انگشتر طلا.'],['عطار','عطار؛ بوی گیاهان دارویی.'],['خیاط','خیاط؛ متر دور گردنش.'],['کشاورز','کشاورز؛ سوار تراکتور.'],['باغبان','باغبان؛ آب‌پاش در دست.'],['صیاد','صیاد؛ تور ماهیگیری.'],['زارعی','زارع یعنی کشاورز؛ بیل در دست.'],['رنجبر','رنجبر یعنی پرتلاش؛ کلاه ایمنی بر سر.'],['معمار','معمار؛ نقشه‌ی ساختمان در دستش.'],['قاضی','قاضی؛ چکش دادگاه.'],['حکیمی','حکیم؛ کتابی قطور زیر بغلش.'],['دبیری','دبیر؛ گچ و تخته‌سیاه.'],['گلزار','گلزار؛ باغی پر از گل.'],['بهاری','بهار؛ شکوفه‌ها روی سرش.'],['زمستانی','زمستان؛ کنار آدم‌برفی.'],['بارانی','باران؛ چتر بالای سرش.'],['دریایی','دریا؛ سوار قایق.'],['کوهی','کوه؛ ایستاده روی قله.'],['آتشی','آتش؛ کنار شعله‌ها.'],['نوری','نور؛ چراغ‌قوه در دستش.'],['طلایی','طلا؛ شمش طلا در دستش.'],['بلوری','بلور؛ لیوان کریستال.'],['شیرازی','شیراز؛ بوی بهارنارنج.'],['تبریزی','تبریز؛ فرش دستباف.'],['کرمانی','کرمان؛ مشتی پسته.'],['یزدی','یزد؛ بادگیر بالای سرش.'],['کاشانی','کاشان؛ شیشه‌ی گلاب.'],['رشتی','رشت؛ باران و شالیزار.'],['اصفهانی','اصفهان؛ روی سی‌وسه‌پل.'],['رستمی','رستم؛ گرز و رخش.'],['جمشیدی','جمشید؛ جام جهان‌نما.'],['کیانی','کیانی؛ تاج پادشاهی.'],['فرهادی','فرهاد کوهکن؛ کلنگ در دست.'],['شیرزاد','شیرزاد؛ یال شیر دور سرش.'],['اسدی','اسد یعنی شیر؛ غرش شیر.'],['حیدری','حیدر یعنی شیر؛ پنجه‌ی شیر.'],['طاووسی','طاووس؛ پرهای رنگارنگ.'],['عقابی','عقاب؛ بال‌های بزرگ.'],['پهلوان','پهلوان؛ میل زورخانه در دست.'],['خندان','خندان؛ قاه‌قاه می‌خندد.'],['مهربان','مهربان؛ قلبی بزرگ در دستش.'],['خوشنویس','خوشنویس؛ قلم نی و مرکب.'],['سپهری','سپهر یعنی آسمان؛ ابرها دورش.'],['فردوسی','فردوسی؛ شاهنامه زیر بغلش.'],['امینی','امین یعنی امانت‌دار؛ کیف امانتی.'],['کریمی','کریم یعنی بخشنده؛ دست پر از هدیه.'],['صادقی','صادق یعنی راستگو؛ دست روی قلب.'],['شجاعی','شجاع؛ سپر در دست.'],['مرادی','مراد یعنی آرزو؛ شمع آرزو.'],['محمدی',''],['حسینی',''],['احمدی',''],['رضایی',''],['موسوی',''],['کاظمی',''],['قاسمی',''],['رحیمی',''],['هاشمی',''],['عباسی',''],['نظری',''],['اکبری','']];
+const SIMILAR=[['کریمی','رحیمی','حکیمی'],['احمدی','محمدی','حامدی'],['کاظمی','قاسمی','هاشمی'],['امینی','امیری','یمینی'],['صادقی','صدیقی','صادقیان'],['نوری','نوروزی','نوریان'],['حسینی','حسنی','محسنی'],['رضایی','رضوی','مرتضوی']];
+const SIMFIRST={m:[['مهدی','مهران','مهرداد'],['سعید','وحید','حمید'],['رضا','رامین','رحیم']],f:[['سارا','سمیرا','سارینا'],['مینا','مهسا','میترا'],['نازنین','نسرین','نرگس']]};
+const CTX=[['همکار جدید بخش فروش','از امروز در بخش فروش کار می‌کنم.'],['همسایه‌ی طبقه‌ی بالا','تازه به این ساختمان آمده‌ام.'],['دوست قدیمی میزبان','دوست دوران دانشگاه میزبان هستم.'],['مدیر جدید شرکت','از این هفته مسئولیت شرکت با من است.'],['معلم کلاس زبان','معلم کلاس زبان شما هستم.'],['مربی باشگاه','مربی باشگاه هستم.'],['کارمند بانک','در شعبه‌ی بانک محله کار می‌کنم.'],['پزشک درمانگاه محله','در درمانگاه محله طبابت می‌کنم.'],['صاحب کتاب‌فروشی','کتاب‌فروشی سر خیابان مال من است.'],['هم‌کلاسی دوره‌ی آموزشی','من هم در همین دوره ثبت‌نام کرده‌ام.'],['مهندس ناظر ساختمان','ناظر ساختمان شما هستم.'],['مسئول پذیرش هتل','مسئول پذیرش هتل هستم.'],['همکار شعبه‌ی تبریز','از شعبه‌ی تبریز آمده‌ام.'],['مشاور املاک','مشاور املاک محله هستم.']];
+const MAIN=['ولیعصر','شریعتی','انقلاب','آزادی','فردوسی','سعدی','حافظ','کارگر','جمهوری','پاسداران','ستارخان','کریمخان','دماوند','نیاوران','مولوی','خیام','سهروردی','فاطمی','گلستان','بهار'];
+const LANDM=['بعد از چهارراه پارک','نرسیده به میدان اصلی','روبروی داروخانه‌ی شفا','کنار نانوایی سنگکی','بعد از ایستگاه مترو','روبروی بیمارستان','کنار پمپ بنزین','بعد از پل عابر پیاده','روبروی پارک لاله','کنار بانک','نرسیده به سینما','بعد از مدرسه'];
+const SIDE=['خیابان دوم','خیابان هشتم','خیابان دوازدهم','خیابان نسیم','خیابان بوستان','خیابان مهر','خیابان سرو','خیابان اقبال','خیابان رازی','خیابان صبا'];
+const ALLEY=['نسترن','یاس','گلستان','بهار','اقاقیا','لاله','صنوبر','سرو','شقایق','نیلوفر','بنفشه','سپیدار','مریم','امید','سوم','هفتم','دهم','پانزدهم'];
+const BELL=['زنگ دوم از بالا را بزن','در خانه سبز رنگ است','آیفون خراب است؛ رسیدی زنگ بزن','زنگ سمت چپ را بزن','در قهوه‌ای کنار سوپرمارکت است'];
+const CALLER=['پیک فروشگاه','دوستت','همکارت','تعمیرکار','آژانس مسافرتی','صاحبخانه'];
+const DAYS=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه'];
+const TIMES=['ساعت نه صبح','ساعت نه و نیم صبح','ساعت ده و ربع صبح','ساعت یازده صبح','ساعت دوازده ظهر','ساعت دو بعدازظهر','ساعت سه و نیم بعدازظهر','ساعت چهار بعدازظهر','ساعت چهار و نیم عصر','ساعت پنج و ربع عصر','ساعت شش عصر','ساعت هفت شب','ساعت هشت شب'];
+const SKIN=['#f6d3b3','#eec19a','#e0a77c','#c98b5e','#a86d45','#f3c9a8'];
+const HAIRC=['#1f1a17','#3b2417','#5a3a22','#8a5a2b','#b5752f','#6b6b6b','#2d2d3a'];
+const SHIRT=['#1d3a8f','#0f9ea3','#f0a30a','#c2343f','#6a4bb5','#2f8f4e','#e0672b','#38455e','#d24d8b','#8a6d3b'];
+const BGC=['#dfe9ff','#d6f3f2','#ffefc9','#fde2e4','#ece3ff','#e1f4e5','#ffe3d3','#e6e9f0'];
+
+/* ---------- message templates ---------- */
+const mc=(q,a,pool,k)=>({t:'mc',q,a,opts:shuffle([a,...sampleK([...new Set(pool)].filter(x=>x!==a),k-1)])});
+const kOpt=l=>l<=2?3:l<=5?4:5;
+const surnames=()=>LAST.map(x=>x[0]);
+const firstAll=()=>[...MALE,...FEMALE].map(x=>x[0]);
+function nearTimes(t){const i=TIMES.indexOf(t);return TIMES.filter((x,j)=>j!==i&&Math.abs(j-i)<=3)}
+function msgDoctor(l){
+  const doc=pick(surnames()),[d1,d2]=sampleK(DAYS,2),time=pick(TIMES),early=pick([5,10,15,20,30]);
+  const bring=pick(['کارت ملی','دفترچه‌ی بیمه','عکس رادیولوژی','نسخه‌ی قبلی','جواب آزمایش']);
+  const k=kOpt(l);
+  return{who:'منشی مطب',text:`سلام، از مطب دکتر ${doc} تماس می‌گیرم. نوبت شما از ${d1} به ${d2}، ${time} منتقل شد. لطفاً ${words(early)} دقیقه زودتر بیایید و ${bring} را همراه داشته باشید.`,
+  qs:[mc('از مطب کدام دکتر تماس گرفتند؟','دکتر '+doc,surnames().map(x=>'دکتر '+x),k),
+      mc('نوبت جدید چه روزی است؟',d2,[d1,...DAYS],k),
+      mc('ساعت نوبت چند است؟',time,nearTimes(time),k),
+      mc('چند دقیقه زودتر باید بروید؟',fa(early)+' دقیقه',[5,10,15,20,30].map(x=>fa(x)+' دقیقه'),k),
+      mc('چه چیزی را باید همراه ببرید؟',bring,['کارت ملی','دفترچه‌ی بیمه','عکس رادیولوژی','نسخه‌ی قبلی','جواب آزمایش'],k)]};
+}
+function msgColleague(l){
+  const g=Math.random()<.5,cf=pick(g?MALE:FEMALE)[0],cl=pick(surnames()),tl=pick(surnames().filter(x=>x!==cl));
+  const tt=Math.random()<.5?'آقای':'خانم',[d1,d2]=sampleK(DAYS,2),time=pick(TIMES);
+  const TOP=['بودجه','قرارداد جدید','فروش','استخدام','تبلیغات','بازدید مشتری'],ROOM=['اتاق کنفرانس طبقه‌ی دوم','اتاق مدیریت','سالن طبقه‌ی همکف','اتاق جلسات طبقه‌ی چهارم','دفتر خانم صادقی'],BR=['لپ‌تاپ','گزارش ماه قبل','نمونه‌ی قرارداد','فهرست مشتری‌ها','فلش‌مموری'];
+  const topic=pick(TOP),room=pick(ROOM),bring=pick(BR),k=kOpt(l);
+  return{who:cf+' '+cl,text:`سلام، ${cf} ${cl} هستم. لطفاً به ${tt} ${tl} بگویید جلسه‌ی ${topic} از ${d1} به ${d2}، ${time} منتقل شده؛ در ${room}. ${bring} را هم با خودش بیاورد.`,
+  qs:[mc('پیام را باید به چه کسی برسانید؟',tt+' '+tl,surnames().map(x=>tt+' '+x),k),
+      mc('جلسه درباره‌ی چیست؟',topic,TOP,k),
+      mc('جلسه به چه روزی منتقل شد؟',d2,[d1,...DAYS],k),
+      mc('ساعت جلسه؟',time,nearTimes(time),k),
+      mc('جلسه کجا برگزار می‌شود؟',room,ROOM,k),
+      mc('چه چیزی را باید با خودش بیاورد؟',bring,BR,k),
+      mc('چه کسی تماس گرفت؟',cf+' '+cl,firstAll().slice(0,40).map(x=>x+' '+cl).concat(surnames().map(x=>cf+' '+x)),k)]};
+}
+function msgShop(l){
+  const IT=[['نان سنگک'],['شیر'],['ماست'],['پنیر'],['تخم‌مرغ'],['گوجه',1],['پیاز',1],['سیب‌زمینی',1],['خیار',1],['سبزی خوردن'],['چای'],['برنج',1],['لیمو ترش',1],['دستمال کاغذی'],['مایع ظرفشویی'],['کره'],['عسل'],['موز',1]];
+  const QT=['نیم کیلو','یک کیلو','دو کیلو','سه کیلو'];
+  const n=clamp(2+Math.ceil(l/2),3,6),items=sampleK(IT,n),qi=items.findIndex(x=>x[1]);
+  const qty=qi>=0?pick(QT):'';
+  const said=items.map((x,i)=>i===qi?qty+' '+x[0]:x[0]);
+  const list=said.length>1?said.slice(0,-1).join('، ')+' و '+said[said.length-1]:said[0];
+  const ER=['لباس‌ها را از خشکشویی بگیری','قبض برق را پرداخت کنی','بسته را از پست تحویل بگیری','داروها را از داروخانه بگیری','کلید را از همسایه بگیری','برای ماشین بنزین بزنی'],er=pick(ER);
+  const names=items.map(x=>x[0]),others=sampleK(IT.map(x=>x[0]).filter(x=>!names.includes(x)),Math.min(8,n+3)-0);
+  const qs=[{t:'multi',q:'کدام‌ها را باید بخرید؟ همه‌ی موارد درست را انتخاب کنید.',a:names,opts:shuffle([...names,...others.slice(0,Math.max(3,8-n))])},
+      mc('چه کار دیگری باید بکنید؟',er,ER,kOpt(l))];
+  if(qi>=0)qs.push(mc(`چقدر ${items[qi][0]} باید بخرید؟`,qty,QT,Math.min(4,kOpt(l))));
+  return{who:'خانه',text:`سلام! سر راه خانه لطفاً ${list} بخر. راستی یادت نرود ${er}.`,qs};
+}
+function msgCourier(l){
+  const W=['بین ساعت نه تا دوازده','بین ساعت دوازده تا سه','بین ساعت سه تا شش','بین ساعت شش تا نه شب'],w=pick(W);
+  const day=pick(['فردا',...DAYS]),a=rint(10,99),b=rint(10,99),code=''+a+b;
+  const NB=['نگهبان ساختمان','همسایه‌ی واحد دو','سوپرمارکت سر کوچه','مدیر ساختمان'],nb=pick(NB),k=kOpt(l);
+  return{who:'شرکت پست',text:`سلام، از شرکت پست تماس می‌گیرم. بسته‌ی شما ${day} ${w} تحویل داده می‌شود. کد تحویل شما ${words(a)}، ${words(b)} است. اگر خانه نبودید، بسته را به ${nb} می‌دهیم.`,
+  qs:[{t:'num',q:'کد تحویل چند بود؟ (۴ رقم)',a:code},
+      mc('بسته چه روزی می‌رسد؟',day,['فردا',...DAYS],k),
+      mc('چه ساعتی؟',w,W,Math.min(4,k)),
+      mc('اگر خانه نباشید، بسته را به چه کسی می‌دهند؟',nb,NB,Math.min(4,k))]};
+}
+function msgParty(l){
+  const bn=pick(firstAll()),day=pick(DAYS),time=pick(TIMES.slice(8)),other=pick(firstAll().filter(x=>x!==bn));
+  const BR=['کیک','نوشابه','میوه','شمع تولد','بادکنک','بستنی'],br=pick(BR),k=kOpt(l);
+  return{who:'دوستت',text:`سلام! ${day} شب جشن تولد ${bn} است. ${time} بیا خانه‌ی ما. ${br} هم با تو. راستی به ${other} هم خبر بده.`,
+  qs:[mc('جشن تولد چه کسی است؟',bn,firstAll(),k),mc('چه روزی؟',day,DAYS,k),mc('چه ساعتی؟',time,nearTimes(time),k),mc('چه چیزی باید ببرید؟',br,BR,k),mc('به چه کسی باید خبر بدهید؟',other,firstAll(),k)]};
+}
+function msgClass(l){
+  const [d1,d2,d3]=sampleK(DAYS,3),time=pick(TIMES),room=rint(1,3)*100+rint(1,14),k=kOpt(l);
+  return{who:'آموزشگاه زبان',text:`سلام، از آموزشگاه زبان تماس می‌گیرم. کلاس ${d1} تعطیل است و جلسه‌ی جبرانی ${d2}، ${time} در کلاس ${words(room)} برگزار می‌شود. امتحان میان‌ترم هم ${d3} است.`,
+  qs:[mc('کلاس کدام روز تعطیل است؟',d1,DAYS,k),mc('جلسه‌ی جبرانی چه روزی است؟',d2,[d1,d3,...DAYS],k),mc('ساعت جلسه‌ی جبرانی؟',time,nearTimes(time),k),{t:'num',q:'شماره‌ی کلاس چند بود؟',a:''+room},mc('امتحان میان‌ترم چه روزی است؟',d3,[d1,d2,...DAYS],k)]};
+}
+const MSGS=[msgDoctor,msgColleague,msgShop,msgCourier,msgParty,msgClass];
+
+/* ---------- avatars ---------- */
+function shade(h,f=.82){const n=parseInt(h.slice(1),16);const r=Math.round((n>>16)*f),g=Math.round((n>>8&255)*f),b=Math.round((n&255)*f);return'#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1)}
+function avatar(p){
+  const sk=p.skin,h=p.hair;let s=`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${p.bg}"/>`;
+  if(p.g==='f'&&!p.scarf&&p.hs===0)s+=`<path d="M33 56C31 30 45 20 60 20s29 10 27 36l4 48H29z" fill="${h}"/>`;
+  if(p.scarf)s+=`<path d="M29 64C27 33 43 18 60 18s33 15 31 46l6 42H23z" fill="${p.sc}"/>`;
+  s+=`<path d="M14 120c2-22 20-32 46-32s44 10 46 32z" fill="${p.shirt}"/>`;
+  if(p.scarf)s+=`<path d="M38 86c6 12 38 12 44 0l6 14c-14 12-42 12-56 0z" fill="${p.sc}"/>`;
+  s+=`<path d="M51 72v18c4 5 14 5 18 0V72z" fill="${shade(sk)}"/>`;
+  if(!p.scarf)s+=`<ellipse cx="38" cy="57" rx="4.6" ry="6.6" fill="${sk}"/><ellipse cx="82" cy="57" rx="4.6" ry="6.6" fill="${sk}"/>`;
+  s+=`<ellipse cx="60" cy="55" rx="22" ry="26" fill="${sk}"/>`;
+  if(p.scarf){s+=`<path d="M42 45c6-7 14-9 22-8-7 2-15 4-22 8z" fill="${h}"/><path d="M35 52c0-20 12-26 25-26s25 6 25 26c-4-12-12-17-25-17s-21 5-25 17z" fill="${p.sc}"/><path d="M37 49c4-10 12-14 23-14s19 4 23 14" fill="none" stroke="${shade(p.sc,.7)}" stroke-width="2"/>`}
+  else if(p.g==='m'){
+    s+=[`<path d="M37 52c-2-20 9-28 23-28s26 8 23 28c-2-10-9-16-23-16s-21 6-23 16z" fill="${h}"/>`,
+        `<path d="M37 50c-3-22 13-30 27-28s23 12 19 28c-3-12-13-17-23-16-6 1-13 6-16 0-2 6-5 10-7 16z" fill="${h}"/>`,
+        `<path d="M37 50c-1-18 9-25 23-25s24 7 23 25c-3-9-10-13-23-13s-20 4-23 13z" fill="${h}"/>`+[40,47,54,61,68,75,81].map((x,i)=>`<circle cx="${x}" cy="${33+(i%2)*3-(i>1&&i<5?3:0)}" r="6.5" fill="${h}"/>`).join(''),
+        `<path d="M37 58c-1-8 1-13 4-16l2 16zM83 58c1-8-1-13-4-16l-2 16z" fill="${h}"/>`][p.hs];
+  }else{
+    s+=[`<path d="M37 54c-2-24 11-30 23-30s25 8 23 30c-5-14-13-20-25-18-8 1-16 8-21 18z" fill="${h}"/>`,
+        `<circle cx="60" cy="25" r="10" fill="${h}"/><path d="M37 52c-2-20 9-28 23-28s26 8 23 28c-2-10-9-16-23-16s-21 6-23 16z" fill="${h}"/>`,
+        `<path d="M34 72c-4-30 8-48 26-48s30 18 26 48h-6c2-20-4-34-20-35-14 1-22 13-20 35z" fill="${h}"/>`][p.hs];
+  }
+  s+=`<path d="M46 49q5-2.6 10 0M64 49q5-2.6 10 0" stroke="${p.scarf?'#3b2417':h}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  s+=`<circle cx="51" cy="56" r="2.6" fill="#1d1d24"/><circle cx="69" cy="56" r="2.6" fill="#1d1d24"/>`;
+  s+=`<path d="M60 58q-2.5 6 1 7" stroke="${shade(sk,.72)}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(p.g==='f')s+=`<circle cx="46" cy="64" r="3.6" fill="#e9806e" opacity=".3"/><circle cx="74" cy="64" r="3.6" fill="#e9806e" opacity=".3"/>`;
+  if(p.beard)s+=`<path d="M38 58c1 22 11 27 22 27s21-5 22-27c-2 12-6 16-12 16-4-4-16-4-20 0-6 0-10-4-12-16z" fill="${h}"/>`;
+  if(p.must||p.beard)s+=`<path d="M50 68c4-5 8-4 10-2 2-2 6-3 10 2-4-1-8-1-10 0-2-1-6-1-10 0z" fill="${h}"/>`;
+  s+=`<path d="M53 70q7 5 14 0" stroke="#7a3b2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(p.glasses===1)s+=`<g fill="none" stroke="#24242c" stroke-width="2.2"><circle cx="51" cy="56" r="7"/><circle cx="69" cy="56" r="7"/><path d="M58 56h4M44 55l-5-2M76 55l5-2"/></g>`;
+  if(p.glasses===2)s+=`<g fill="none" stroke="#7b2d2d" stroke-width="2.4"><rect x="43" y="50.5" width="15" height="11" rx="3"/><rect x="62" y="50.5" width="15" height="11" rx="3"/><path d="M58 55h4"/></g>`;
+  if(p.ear)s+=`<circle cx="38" cy="66" r="2.6" fill="#f0a30a"/><circle cx="82" cy="66" r="2.6" fill="#f0a30a"/>`;
+  return s+'</svg>';
+}
+function makeLooks(people){
+  const bgs=sampleK(BGC,BGC.length),shirts=sampleK(SHIRT,SHIRT.length),scs=sampleK(['#c2343f','#1d3a8f','#2f8f4e','#6a4bb5','#e0672b','#38455e','#d24d8b'],7);
+  people.forEach((p,i)=>{
+    const f=p.g==='f',scarf=f&&Math.random()<.5;
+    p.look={g:p.g,skin:pick(SKIN),hair:pick(HAIRC),hs:f?rint(0,2):rint(0,3),shirt:shirts[i%shirts.length],bg:bgs[i%bgs.length],
+      scarf,sc:scs[i%scs.length],glasses:Math.random()<.35?rint(1,2):0,beard:!f&&Math.random()<.35,must:!f&&Math.random()<.3,ear:f&&!scarf&&Math.random()<.6};
+  });
+}
+
+/* ---------- settings and progress ---------- */
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({voice:'auto',rate:1,cv:'',subs:false,hints:true},LS.get('yadam.s')||{});
+const DEF=()=>({v:1,lv:{names:1,phone:1,msg:1},xp:0,days:[],hist:[],mission:{d:'',i:0,done:false},upd:0});
+let P=Object.assign(DEF(),LS.get('yadam.p')||{});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const saveS=()=>LS.set('yadam.s',S);
+let DBREF=null,dbChain=Promise.resolve(),dbState='local';
+function saveP(){
+  P.upd=Date.now();LS.set('yadam.p',P);
+  if(DBREF){const copy=JSON.parse(JSON.stringify(P));dbChain=dbChain.then(()=>DBREF.set(copy)).catch(()=>{dbState='local'})}
+}
+function streak(){
+  const set=new Set(P.days);let n=0;const d=new Date();
+  if(!set.has(today()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(set.has(k)){n++;d.setDate(d.getDate()-1)}else break}
+  return n;
+}
+function record(m,lv,acc,extra={}){
+  const t=today();if(!P.days.includes(t))P.days.push(t);P.days=P.days.slice(-400);
+  P.hist.push(Object.assign({d:t,t:Date.now(),m,lv,acc:Math.round(acc*100)},extra));P.hist=P.hist.slice(-80);
+  P.xp+=Math.round(acc*10*lv);
+}
+function adapt(m,acc){
+  const old=P.lv[m];let nw=old;
+  if(acc>=.85)nw=Math.min(8,old+1);else if(acc<.5)nw=Math.max(1,old-1);
+  P.lv[m]=nw;return nw-old;
+}
+async function dbInit(){
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    const [db,user]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!db||!user)return;
+    const id=await user.id();if(!id)return;
+    const ref=db.doc('data/users/'+id+'/progress');
+    const snap=await ref.get();
+    if(snap.exists){
+      const r=snap.data();
+      if((r.upd||0)>(P.upd||0)){P=Object.assign(DEF(),JSON.parse(JSON.stringify(r)));LS.set('yadam.p',P);DBREF=ref;dbState='db';if(['home','prog'].includes(CUR))go(CUR);return}
+      DBREF=ref;dbState='db';if((P.upd||0)>(r.upd||0))saveP();
+    }else if(!(snap.metadata&&snap.metadata.fromCache)){
+      DBREF=ref;dbState='db';if(P.upd)saveP();
+    }
+  }catch(e){}
+}
+
+/* ---------- audio ---------- */
+const AUD={tts:null,dict:null,bv:null,keep:null};
+function loadVoices(){try{const vs=speechSynthesis.getVoices().filter(v=>/^fa/i.test(v.lang)||/persian|farsi/i.test(v.name));AUD.bv=vs.find(v=>/natural|online/i.test(v.name))||vs[0]||null}catch(e){}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+function mode(){
+  const v=S.voice;
+  if(v==='flash')return'flash';
+  if(v==='browser')return AUD.bv?'browser':AUD.tts?'claude':'flash';
+  return AUD.tts?'claude':AUD.bv?'browser':'flash';
+}
+function stopAudio(){try{AUD.tts&&AUD.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
+function bSpeak(text){
+  return new Promise(res=>{
+    const parts=text.match(/[^.!؟?؛]+[.!؟?؛]?/g)||[text];let i=0;
+    const next=()=>{
+      if(i>=parts.length)return res();
+      const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=AUD.bv;u.lang=AUD.bv.lang;u.rate=S.rate;AUD.keep=u;
+      let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);next()};
+      u.onend=fin;u.onerror=fin;const t=setTimeout(fin,1800+u.text.length*120/S.rate);speechSynthesis.speak(u);
+    };
+    speechSynthesis.cancel();next();
+  });
+}
+function phrases(t){
+  const out=[];let buf=[];
+  for(const seg of (t.match(/[^،.!؟?؛:]+[،.!؟?؛:]?/g)||[t])){
+    buf=buf.concat(seg.trim().split(/\s+/).filter(Boolean));
+    if(buf.length<3)continue;
+    for(let i=0;i<buf.length;i+=6)out.push(buf.slice(i,i+6).join(' '));buf=[];
+  }
+  if(buf.length)out.push(buf.join(' '));
+  return out;
+}
+async function flash(text,r,box){
+  box.classList.add('talk');
+  for(const p of phrases(text)){box.innerHTML=`<div>${esc(p)}</div>`;await sleep(Math.max(1000,p.split(/\s+/).length*440/S.rate),r)}
+  box.classList.remove('talk');box.innerHTML='<div class="mute" style="font-size:16px">(حرفش تمام شد)</div>';
+}
+const WAVE='<div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>';
+async function speak(text,r,box){
+  const m=mode();
+  if(m==='flash'){await flash(text,r,box);return}
+  box.classList.add('talk');
+  box.innerHTML=WAVE+`<div class="${S.subs?'':'blur'}" data-tx>${esc(text)}</div>`;
+  try{
+    if(m==='claude'){const o={language:'fa',rate:S.rate};if(S.cv)o.voice=S.cv;await AUD.tts.speak(text,o)}
+    else await bSpeak(text);
+  }catch(e){
+    if(r!==RUN)throw new Abort();
+    if(m==='claude'){AUD.fails=(AUD.fails||0)+1;if(AUD.fails>=2||(e&&e.code==='not_granted'))AUD.tts=null}
+    toast(AUD.tts||m==='browser'?'پخش صدا ممکن نشد؛ این بار جمله به‌صورت نوشته نمایش داده می‌شود.':'صدای گوینده در دسترس نیست؛ از این به بعد جمله‌ها نوشته نمایش داده می‌شوند.');
+    box.classList.remove('talk');await flash(text,r,box);return;
+  }
+  if(r!==RUN)throw new Abort();
+  box.classList.remove('talk');
+  box.innerHTML=`<div class="${S.subs?'':'blur'}" data-tx>${esc(text)}</div>`;
+}
+const revealBtn=()=>mode()==='flash'||S.subs?'':'<button class="btn ghost" type="button" data-reveal style="min-height:38px;padding:4px 14px;font-size:14px">نمایش متن</button>';
+
+/* ---------- flow engine ---------- */
+let RUN=0,CUR='home';const ABORTS=new Set();
+class Abort extends Error{}
+function newRun(){RUN++;[...ABORTS].forEach(f=>f());ABORTS.clear();stopAudio();return RUN}
+function sleep(ms,r){return new Promise((res,rej)=>{const ab=()=>{clearTimeout(t);rej(new Abort())};const t=setTimeout(()=>{ABORTS.delete(ab);r===RUN?res():rej(new Abort())},ms);ABORTS.add(ab)})}
+function act(r,timeout){
+  return new Promise((res,rej)=>{
+    let t;
+    const onC=e=>{const b=e.target.closest('[data-a]');if(!b||!view.contains(b)||b.disabled)return;e.preventDefault();done({a:b.dataset.a,v:b.dataset.v,el:b})};
+    const onS=e=>{e.preventDefault();done({a:'submit',el:e.target})};
+    const ab=()=>{off();rej(new Abort())};
+    function off(){clearTimeout(t);view.removeEventListener('click',onC);view.removeEventListener('submit',onS);ABORTS.delete(ab)}
+    function done(x){off();if(r!==RUN)return rej(new Abort());res(x)}
+    view.addEventListener('click',onC);view.addEventListener('submit',onS);ABORTS.add(ab);
+    if(timeout)t=setTimeout(()=>done({a:'timeout'}),timeout);
+  });
+}
+const dots=(n,i)=>`<div class="dots" aria-label="${fa(i+1)} از ${fa(n)}">${Array.from({length:n},(_,j)=>`<i class="${j<i?'done':j===i?'on':''}"></i>`).join('')}</div>`;
+function stage(title,top,body){
+  view.innerHTML=`<section class="stage"><div class="stagehead"><b>${title}</b><div class="sp">${top||''}<button class="btn ghost" type="button" data-quit style="min-height:34px;padding:2px 12px;font-size:14px;color:#fff;border-color:rgba(255,255,255,.45)">خروج</button></div></div><div class="stagebody">${body}</div></section>`;
+  window.scrollTo({top:0});
+}
+const I={
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  again:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v5h5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',
+  star:c=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="${c}"/></svg>`
+};
+const micBtn=()=>AUD.dict?`<button type="button" class="btn alt mic" data-mic aria-label="گفتن با صدا">${I.mic}</button>`:'';
+async function distract(r,l,label){
+  const n=clamp(2+Math.floor(l/2),2,5);let ok=0;
+  for(let i=0;i<n;i++){
+    const big=l>=4;let a=rint(big?12:3,big?49:15),b=rint(big?5:2,big?29:9);const plus=Math.random()<.55;if(!plus&&b>a)[a,b]=[b,a];
+    const ans=plus?a+b:a-b;const set=new Set([ans]);while(set.size<3){const d=ans+pick([-10,-2,-1,1,2,10]);if(d>=0)set.add(d)}
+    stage('در همین حین…',dots(n,i),`<p class="mute" style="margin:0">${label}</p><div class="math">${fa(a)} ${plus?'+':'−'} ${fa(b)}</div><div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr));max-width:420px">${shuffle([...set]).map(o=>`<button class="opt" data-a="o" data-v="${o}">${fa(o)}</button>`).join('')}</div>`);
+    const x=await act(r);const right=+x.v===ans;if(right)ok++;
+    $$('.opt',view).forEach(o=>{o.disabled=true;if(+o.dataset.v===ans)o.classList.add('right')});if(!right)x.el.classList.add('wrong');
+    await sleep(right?380:900,r);
+  }
+  return ok/n;
+}
+async function intro(r,title,big,q,tip,btn){
+  stage(title,'',`<div class="big">${big}</div><p class="q">${q}</p>${tip?`<div class="tip">${tip}</div>`:''}<button class="btn saf" data-a="go">${btn||'شروع'}</button>`);
+  await act(r);
+}
+
+/* ---------- names ---------- */
+const NL=[null,{n:3,full:0,t:0},{n:3,full:1,t:0},{n:4,full:1,t:0},{n:4,full:1,t:8},{n:5,full:1,t:7,sim:1},{n:5,full:1,t:6,sim:1},{n:6,full:1,t:5,sim:1},{n:7,full:1,t:5,sim:1}];
+function makePeople(l){
+  const cfg=NL[l],people=[],uf=new Set(),ul=new Set(),ctx=sampleK(CTX,cfg.n);
+  const simL=cfg.sim?shuffle(pick(SIMILAR)).slice(0,2):[];
+  const simF=cfg.sim&&l>=7?{g:Math.random()<.5?'m':'f'}:null;if(simF)simF.names=shuffle(pick(SIMFIRST[simF.g])).slice(0,2);
+  for(let i=0;i<cfg.n;i++){
+    let g=Math.random()<.5?'m':'f',F;
+    if(simF&&i>=2&&i<4){g=simF.g;const nm=simF.names[i-2];F=(g==='m'?MALE:FEMALE).find(x=>x[0]===nm)||[nm,'']}
+    else{const pool=g==='m'?MALE:FEMALE;do{F=pick(pool)}while(uf.has(F[0]))}
+    uf.add(F[0]);
+    let L;if(simL.length&&i<2){const s=simL[i];L=LAST.find(x=>x[0]===s)||[s,'']}else{do{L=pick(LAST)}while(ul.has(L[0]))}
+    ul.add(L[0]);
+    people.push({g,first:F[0],fh:F[1],last:L[0],lh:L[1],ctx:ctx[i][0],line:ctx[i][1]});
+  }
+  makeLooks(people);return shuffle(people);
+}
+const ttl=p=>(p.g==='m'?'آقای ':'خانم ')+p.last;
+const fullName=p=>p.first+' '+p.last;
+function introLine(p,full){
+  if(!full)return`سلام، من ${p.first} هستم. ${p.line}`;
+  return pick([`سلام، من ${p.first} ${p.last} هستم. ${p.line}`,`سلام، خوشبختم. ${p.last} هستم، ${p.first} ${p.last}. ${p.line}`,`سلام! اسم من ${p.first} است، ${p.first} ${p.last}. ${p.line}`]);
+}
+function hintFor(p,full){
+  const parts=[];
+  if(p.fh)parts.push(`<b>${esc(p.first)}:</b> ${esc(p.fh)}`);
+  if(full&&p.lh)parts.push(`<b>${esc(p.last)}:</b> ${esc(p.lh)}`);
+  if(!parts.length)parts.push(esc(GENERIC.replace('%',full?p.last:p.first)));
+  return parts.join('<br>');
+}
+async function meet(r,p,full,cfg,i,n){
+  stage('آشنایی در مهمانی',dots(n,i),`<div class="face">${avatar(p.look)}</div><div class="ctx">${esc(p.ctx)}</div><div class="bubble" id="bb"></div><div id="after" style="display:grid;gap:12px;justify-items:center;width:100%"></div>`);
+  const line=introLine(p,full);let replay=1;
+  await sleep(350,r);await speak(line,r,$('#bb'));
+  for(;;){
+    $('#after').innerHTML=`${revealBtn()}<p class="say" style="margin:0">بلند بگو: «${full?'خوشبختم، '+esc(ttl(p)):'سلام '+esc(p.first)+'، خوشبختم'}»</p>${S.hints?`<div class="tip">تصویر ذهنی: ${hintFor(p,full)}</div>`:''}${cfg.t?`<div class="timer"><i id="tb"></i></div>`:''}<div class="row" style="justify-content:center">${replay?`<button class="btn alt" data-a="again">${I.again}ببخشید، دوباره؟</button>`:''}<button class="btn" data-a="next">${i<n-1?'نفر بعدی':'ادامه'}</button></div>`;
+    if(cfg.t){const tb=$('#tb');requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.transition=`width ${cfg.t}s linear`;tb.style.width='0%'}))}
+    const x=await act(r,cfg.t?cfg.t*1000:0);
+    if(x.a==='again'){replay=0;$('#after').innerHTML='';await speak(line,r,$('#bb'));continue}
+    return replay===0;
+  }
+}
+async function askName(r,p,full,people,head,i,n){
+  stage(head,dots(n,i),`<div class="face">${avatar(p.look)}</div><div class="ctx">${esc(p.ctx)}</div><p class="q" style="margin:0">اسم این آدم چه بود؟</p>
+  <form class="qform" autocomplete="off" id="qf"><label for="inF">${full?'نام کوچک':'نام'}<div class="field"><input type="text" id="inF" autocomplete="off" spellcheck="false">${micBtn()}</div></label>${full?`<label for="inL">نام خانوادگی<div class="field"><input type="text" id="inL" autocomplete="off" spellcheck="false">${micBtn()}</div></label>`:''}
+  <div class="row" style="justify-content:center"><button class="btn" type="submit">ثبت</button><button class="btn alt" type="button" data-a="opts">گزینه‌ها را نشان بده</button><button class="btn ghost" type="button" data-a="skip">یادم نیست</button></div></form><div id="fb" style="display:grid;gap:12px;justify-items:center;width:100%"></div>`);
+  setTimeout(()=>{try{$('#inF').focus({preventScroll:true})}catch(e){}},50);
+  let x=await act(r),score=0,slip=false,html='';
+  const right=full?fullName(p):p.first;
+  if(x.a==='submit'){
+    const mf=match($('#inF').value,p.first),ml=full?match($('#inL').value,p.last):2;
+    score=full?(mf?.5:0)+(ml?.5:0):(mf?1:0);slip=mf===1||ml===1;
+  }else if(x.a==='opts'){
+    const lab=q=>full?fullName(q):q.first;
+    let pool=people.filter(q=>q!==p).map(lab);
+    if(full)pool=pool.concat(people.filter(q=>q!==p).map(q=>q.first+' '+p.last),people.filter(q=>q!==p).map(q=>p.first+' '+q.last));
+    pool=full?pool.concat(sampleK(LAST,6).map(L=>p.first+' '+L[0])):pool.concat(sampleK(p.g==='m'?MALE:FEMALE,6).map(F=>F[0]));
+    const opts=shuffle([right,...sampleK([...new Set(pool)].filter(o=>o!==right),3)]);
+    $('#qf').innerHTML=`<div class="opts">${opts.map(o=>`<button type="button" class="opt" data-a="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    x=await act(r);
+    $$('.opt',view).forEach(o=>{o.disabled=true;if(o.dataset.v===right)o.classList.add('right')});
+    if(x.v===right)score=.5;else x.el.classList.add('wrong');
+  }
+  if(x.a!=='pick')$('#qf').remove();
+  const cls=score>=1?'ok':score>0?'mid':'no';
+  const msg=score>=1?(slip?`درست است! املای دقیق: <b>${esc(right)}</b>`:`آفرین، درست است: <b>${esc(right)}</b>`):score>0?`نیمه‌درست. اسم کامل: <b>${esc(right)}</b>`:`اشکالی ندارد. اسمش <b>${esc(right)}</b> بود.`;
+  $('#fb').innerHTML=`<div class="fb ${cls}">${msg}${score<1?`<div style="margin-top:6px;font-size:15px">برای دفعه‌ی بعد: ${hintFor(p,full)}</div>`:''}</div><button class="btn" data-a="next">ادامه</button>`;
+  await act(r);
+  return{score,label:esc(p.ctx),ans:esc(right)};
+}
+async function namesRound(r,l,head='آشنایی در مهمانی'){
+  const cfg=NL[l],people=makePeople(l),n=people.length;
+  await intro(r,head,`${fa(n)} نفر`,`در یک مهمانی با ${fa(n)} نفر آشنا می‌شوی. ${cfg.full?'اسم و فامیل':'اسم'} هرکدام را به خاطر بسپار.`,`<b>روش ۴ت:</b> با <b>توجه</b> گوش کن، اسم را بلند <b>تکرار</b> کن، برایش <b>تصویر</b> بساز، و چند ثانیه بعد در ذهنت مرورش کن تا <b>تثبیت</b> شود.${cfg.t?`<br>در این سطح برای هر نفر فقط ${fa(cfg.t)} ثانیه وقت داری؛ مثل یک دیدار واقعی.`:''}`);
+  const t0=Date.now();let asked=0;
+  for(let i=0;i<n;i++)if(await meet(r,people[i],cfg.full,cfg,i,n))asked++;
+  await distract(r,l,'میزبان سرگرم صحبت است و چند حساب سریع از تو می‌پرسد…');
+  const order=shuffle(people),res=[];
+  for(let i=0;i<n;i++)res.push(await askName(r,order[i],cfg.full,people,'اسم‌ها یادت هست؟',i,n));
+  return{acc:res.reduce((a,b)=>a+b.score,0)/n,res,people,full:cfg.full,t0,asked};
+}
+
+/* ---------- generic question ---------- */
+async function askItem(r,it,head,i,n,top=''){
+  let body=`${top}<p class="q" style="margin:0">${esc(it.q)}</p>`;
+  if(it.t==='mc')body+=`<div class="opts">${it.opts.map(o=>`<button class="opt" data-a="pick" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+  else if(it.t==='multi')body+=`<div class="opts">${it.opts.map(o=>`<button class="opt" type="button" data-tog data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div><button class="btn" data-a="done">ثبت</button>`;
+  else body+=`<form class="qform" autocomplete="off" id="qf"><input type="tel" inputmode="numeric" id="inN" dir="ltr" autocomplete="off" aria-label="${esc(it.q)}" style="text-align:center;letter-spacing:.1em;font-size:22px"><div class="row" style="justify-content:center"><button class="btn" type="submit">ثبت</button><button class="btn ghost" type="button" data-a="skip">یادم نیست</button></div></form>`;
+  body+='<div id="fb" style="display:grid;gap:12px;justify-items:center;width:100%"></div>';
+  stage(head,dots(n,i),body);
+  if(it.t==='num'||it.t==='phone')setTimeout(()=>{try{$('#inN').focus({preventScroll:true})}catch(e){}},50);
+  const x=await act(r);let score=0,shown=it.t==='multi'?it.a.join('، '):it.t==='phone'?it.groups.map(fa).join(' '):it.t==='num'?fa(it.a):it.a;
+  if(it.t==='mc'){
+    $$('.opt',view).forEach(o=>{o.disabled=true;if(o.dataset.v===it.a)o.classList.add('right')});
+    if(x.v===it.a){score=1;await sleep(650,r);return{score,label:esc(it.q),ans:esc(shown)}}
+    x.el.classList.add('wrong');
+  }else if(it.t==='multi'){
+    const sel=$$('.opt.sel',view).map(o=>o.dataset.v),hit=sel.filter(s=>it.a.includes(s)).length;
+    score=Math.max(0,(hit-(sel.length-hit))/it.a.length);
+    $$('.opt',view).forEach(o=>{o.disabled=true;const inA=it.a.includes(o.dataset.v);if(inA)o.classList.add('right');else if(o.classList.contains('sel'))o.classList.add('wrong');o.classList.remove('sel')});
+    x.el.remove();
+  }else{
+    const v=x.a==='submit'?toLat($('#inN').value).replace(/\D/g,''):'';
+    if(it.t==='num')score=v===it.a?1:0;
+    else{let pos=0;for(const g of it.groups){if(v.slice(pos,pos+g.length)===g)score+=1/it.groups.length;pos+=g.length}}
+    $('#qf').remove();
+  }
+  const cls=score>=.99?'ok':score>0?'mid':'no';
+  $('#fb').innerHTML=`<div class="fb ${cls}">${score>=.99?'آفرین، درست است':score>0?'بخشی درست بود':'جواب درست'}: <b>${esc(shown)}</b></div><button class="btn" data-a="next">ادامه</button>`;
+  await act(r);
+  return{score,label:esc(it.q),ans:esc(shown)};
+}
+
+/* ---------- phone and message ---------- */
+const TAG={main:'خیابان',landmark:'نشانی',side:'فرعی',alley:'کوچه',plate:'پلاک',floor:'طبقه',unit:'واحد',bell:'زنگ'};
+const SETS={3:['main','alley','plate'],4:['main','landmark','alley','plate'],5:['main','landmark','alley','plate','floor'],6:['main','landmark','side','alley','plate','floor'],7:['main','landmark','side','alley','plate','floor','unit'],8:['main','landmark','side','alley','plate','floor','unit','bell']};
+function makeAddr(l){
+  const use=SETS[clamp(2+l,3,8)],k=kOpt(l);
+  const v={main:pick(MAIN),landmark:pick(LANDM),side:pick(SIDE),alley:pick(ALLEY),plate:rint(1,l>=5?160:60),floor:rint(1,6),unit:rint(1,l>=6?24:12),bell:pick(BELL)};
+  const sp={main:'خیابان '+v.main,landmark:v.landmark,side:v.side,alley:'کوچه‌ی '+v.alley,plate:'پلاک '+words(v.plate),floor:'طبقه‌ی '+ORD[v.floor],unit:'واحد '+words(v.unit),bell:v.bell};
+  const show={main:'خیابان '+v.main,landmark:v.landmark,side:v.side,alley:'کوچه‌ی '+v.alley,plate:'پلاک '+fa(v.plate),floor:'طبقه‌ی '+ORD[v.floor],unit:'واحد '+fa(v.unit),bell:v.bell};
+  const Q={main:()=>mc('خیابان اصلی کدام بود؟',show.main,MAIN.map(x=>'خیابان '+x),k),landmark:()=>mc('نشانی کمکی چه بود؟',v.landmark,LANDM,k),side:()=>mc('خیابان فرعی کدام بود؟',v.side,SIDE,k),alley:()=>mc('اسم کوچه چه بود؟',show.alley,ALLEY.map(x=>'کوچه‌ی '+x),k),plate:()=>({t:'num',q:'پلاک چند بود؟',a:''+v.plate}),floor:()=>mc('طبقه‌ی چندم؟',show.floor,ORD.slice(1).map(x=>'طبقه‌ی '+x),Math.min(4,k)),unit:()=>({t:'num',q:'واحد چند بود؟',a:''+v.unit}),bell:()=>mc('درباره‌ی در یا زنگ چه گفت؟',v.bell,BELL,Math.min(4,k))};
+  const items=use.map(c=>Object.assign(Q[c](),{tag:TAG[c],show:show[c]}));
+  return{kind:'addr',who:pick(CALLER),text:pick(['سلام! آدرس را بگویم: ','سلام، وقت بخیر. لطفاً بیایید به این آدرس: ','سلام! برای تحویل، آدرس این است: '])+use.map(c=>sp[c]).join('، ')+'.',items};
+}
+function makeNumber(){
+  const groups=['09'+pick(['12','19','35','36','01','02','03','10','21','90']),String(rint(100,999)),String(rint(0,99)).padStart(2,'0'),String(rint(0,99)).padStart(2,'0')];
+  return{kind:'num',who:pick(['دوستت','همکارت','تعمیرکار','شماره‌ی ناشناس']),text:`سلام! شماره‌ی من را داشته باش: ${groups.map(gWords).join('، ')}. منتظر تماست هستم.`,items:[{t:'phone',q:'شماره‌ی تلفن چه بود؟',a:groups.join(''),groups,tag:'شماره',show:groups.map(fa).join(' ')}]};
+}
+const CALLTIP={addr:'قبل از قطع تماس، آدرس را <b>تکه‌تکه</b> برای خودت بازگو کن: خیابان، نشانی، کوچه، پلاک.',num:'شماره را <b>گروه‌گروه</b> تکرار کن، مثل ۰۹۱۲، ۳۴۵، ۶۷، ۸۹.',msg:'پیام را با <b>۵ سؤال</b> خلاصه کن: چه کسی؟ چه چیزی؟ کی؟ کجا؟ چه کاری باید بکنم؟'};
+async function call(r,who,text,head,tip){
+  const ph=st=>`<div class="phone${st?' ringing':''}" id="ph"><div class="scr"><div class="ring">${I.phone}</div><div class="who">${esc(who)}</div><div class="num">${st?'تماس ورودی':'در حال مکالمه'}</div></div></div>`;
+  stage(head,'',`${ph(1)}<button class="btn tq" data-a="ans">${I.phone}پاسخ دادن</button>`);
+  await act(r);
+  stage(head,'',`${ph(0)}<div class="bubble" id="bb"></div><div id="after" style="display:grid;gap:12px;justify-items:center;width:100%"></div>`);
+  await sleep(300,r);await speak(text,r,$('#bb'));
+  let replay=1;
+  for(;;){
+    $('#after').innerHTML=`${revealBtn()}<div class="tip">${CALLTIP[tip]}</div><div class="row" style="justify-content:center">${replay?`<button class="btn alt" data-a="again">${I.again}ببخشید، دوباره بگویید؟</button>`:''}<button class="btn" data-a="end">قطع تماس</button></div>`;
+    const x=await act(r);
+    if(x.a==='again'){replay=0;$('#after').innerHTML='';await speak(text,r,$('#bb'));continue}
+    return;
+  }
+}
+const routeHTML=(items,res)=>`<div class="route">${items.map((it,j)=>`<span class="${j<res.length?(res[j].score>=.99?'got':'miss'):''}">${esc(j<res.length?it.show:it.tag)}</span>`).join('')}</div>`;
+async function phoneRound(r,l,forceAddr){
+  const isNum=!forceAddr&&l>=2&&Math.random()<.35,c=isNum?makeNumber():makeAddr(l);
+  await intro(r,'تماس تلفنی',isNum?'شماره':'آدرس',isNum?'یک نفر پشت تلفن شماره‌اش را می‌گوید و قلم دستت نیست!':`یک نفر پشت تلفن آدرس می‌دهد (${fa(c.items.length)} تکه) و قلم دستت نیست!`,isNum?'شماره را <b>گروه‌گروه</b> بشنو، نه رقم به رقم.':'آدرس را <b>تکه‌تکه</b> کن و مسیر را در ذهنت <b>راه برو</b>: از خیابان اصلی بپیچ، از کنار نشانی رد شو، وارد کوچه شو…');
+  await call(r,c.who,c.text,'تماس تلفنی',c.kind);
+  await distract(r,l,'تماس قطع شد و یک نفر دیگر با تو حرف می‌زند…');
+  const res=[];
+  for(let i=0;i<c.items.length;i++)res.push(await askItem(r,c.items[i],isNum?'شماره یادت هست؟':'آدرس یادت هست؟',i,c.items.length,isNum?'':routeHTML(c.items,res)));
+  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,c};
+}
+async function msgRound(r,l){
+  const m=pick(MSGS)(l),nq=clamp(l+1,2,m.qs.length);
+  let idx=sampleK(m.qs.map((_,i)=>i),nq);if(m.qs[0].t==='multi'&&!idx.includes(0))idx[0]=0;
+  const qs=[...new Set(idx)].sort((a,b)=>a-b).map(i=>m.qs[i]);
+  await intro(r,'پیام تلفنی',`${fa(qs.length)} سؤال`,'یک نفر پشت تلفن پیامی می‌دهد. بعد از تماس، از جزئیاتش سؤال می‌شود.','قبل از تماس، قالب <b>۵ سؤال</b> را در ذهنت آماده کن: چه کسی؟ چه چیزی؟ کی؟ کجا؟ چه کاری باید بکنم؟');
+  await call(r,m.who,m.text,'پیام تلفنی','msg');
+  await distract(r,Math.max(1,l-1),'قبل از این که کاری بکنی، یک نفر سؤال دیگری می‌پرسد…');
+  const res=[];
+  for(let i=0;i<qs.length;i++)res.push(await askItem(r,qs[i],'پیام یادت هست؟',i,qs.length));
+  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,m};
+}
+
+/* ---------- results and sessions ---------- */
+const TITLES={names:'اسم و فامیل',phone:'آدرس و شماره',msg:'پیام تلفنی',daily:'تمرین روزانه'};
+const pc=x=>fa(Math.round(x*100))+'٪';
+const starsHTML=acc=>{const s=acc>=.9?3:acc>=.7?2:acc>=.5?1:0;return`<div class="stars" role="img" aria-label="${fa(s)} ستاره از ۳">${[0,1,2].map(i=>I.star(i<s?'var(--saf)':'var(--line)')).join('')}</div>`};
+const resList=res=>`<div class="res">${res.map(x=>`<div class="it"><span class="mk ${x.score>=.99?'y':x.score>0?'h':'n'}" aria-hidden="true">${x.score>=.99?'✓':x.score>0?'½':'✗'}</span><div><div class="mute" style="font-size:14px">${x.label}</div><b>${x.ans}</b></div></div>`).join('')}</div>`;
+const lvLine=(d,lv)=>d>0?`<p class="lvup" style="margin:0">سطح بالا رفت: حالا سطح ${fa(lv)}</p>`:d<0?`<p class="lvdn" style="margin:0">سطح یکی پایین آمد (سطح ${fa(lv)}) تا با خیال راحت‌تر تمرین کنی.</p>`:`<p class="mute" style="margin:0">در سطح ${fa(lv)} می‌مانی؛ برای سطح بعد ۸۵٪ لازم است.</p>`;
+function tipFor(m,acc){
+  if(acc>=.85)return'عالی بود! امروز همین روش را در یک گفتگوی واقعی امتحان کن.';
+  return{names:'بیشتر وقت‌ها اسم از اول وارد ذهن نمی‌شود، چون داریم به جمله‌ی بعدی خودمان فکر می‌کنیم. لحظه‌ی شنیدن اسم، فقط به اسم توجه کن و بلند تکرارش کن.',phone:'آدرس را همان لحظه به چند تکه تقسیم کن و قبل از قطع تماس یک بار برای گوینده بازگو کن. اعداد را به چیزی آشنا وصل کن.',msg:'پیام را در قالب ۵ سؤال بشنو: چه کسی، چه چیزی، کی، کجا، چه کاری. آخر تماس، خلاصه‌اش را در یک جمله بگو.'}[m];
+}
+function fail(e){if(e instanceof Abort)return;console.error(e);toast('خطایی پیش آمد؛ به صفحه‌ی اصلی برگشتیم.');go('home')}
+async function play(m){
+  const r=newRun();CUR='play';
+  try{
+    const l=P.lv[m],out=m==='names'?await namesRound(r,l):m==='phone'?await phoneRound(r,l):await msgRound(r,l);
+    const d=adapt(m,out.acc);record(m,l,out.acc);saveP();
+    stage(TITLES[m],'',`<div class="big">${pc(out.acc)}</div>${starsHTML(out.acc)}${lvLine(d,P.lv[m])}<div class="tip">${tipFor(m,out.acc)}</div>${resList(out.res)}<div class="row" style="justify-content:center"><button class="btn saf" data-play="${m}">یک دور دیگر</button><button class="btn alt" data-nav="home">صفحه‌ی اصلی</button></div>`);
+  }catch(e){fail(e)}
+}
+async function between(r,k,acc,what){
+  stage('تمرین امروز',dots(4,k),`<p class="q" style="margin:0">مرحله‌ی ${fa(k)} تمام شد</p><div class="big">${pc(acc)}</div><p class="mute">${what} را بلافاصله بعد از شنیدن این‌قدر درست جواب دادی. چند دقیقه‌ی دیگر دوباره از همین‌ها می‌پرسیم؛ پس هر از گاهی در ذهنت مرورشان کن.</p><button class="btn saf" data-a="go">مرحله‌ی بعد</button>`);
+  await act(r);
+}
+async function daily(){
+  const r=newRun();CUR='play';
+  try{
+    await intro(r,'تمرین امروز','۴ مرحله','آشنایی با چند نفر، یک آدرس پشت تلفن، یک پیام، و در آخر: ببینیم بعد از چند دقیقه چه چیزهایی یادت مانده.','درست مثل زندگی واقعی: چیزی می‌شنوی، سرت به کار دیگری گرم می‌شود، و چند دقیقه بعد لازمش داری.','بزن بریم');
+    const la=P.lv.names,a=await namesRound(r,la,'مرحله‌ی ۱: آشنایی'),da=adapt('names',a.acc);record('names',la,a.acc);saveP();
+    await between(r,1,a.acc,'اسم‌ها');
+    const lb=P.lv.phone,b=await phoneRound(r,lb,true),db=adapt('phone',b.acc);record('phone',lb,b.acc);saveP();
+    await between(r,2,b.acc,'آدرس');
+    const lc=P.lv.msg,c=await msgRound(r,lc),dc=adapt('msg',c.acc);record('msg',lc,c.acc);saveP();
+    const mins=Math.max(1,Math.round((Date.now()-a.t0)/60000));
+    await intro(r,'مرحله‌ی ۴: یادآوری',`${fa(mins)} دقیقه بعد`,`حدود ${fa(mins)} دقیقه از آشنایی گذشته. ببینیم اسم‌ها و آدرس هنوز یادت هست یا نه.`,'اگر چیزی یادت نیامد، چند ثانیه صبر کن و تصویری را که برایش ساخته بودی به خاطر بیاور.','شروع یادآوری');
+    const fin=[],order=shuffle(a.people),tot=order.length+b.c.items.length;
+    for(let i=0;i<order.length;i++)fin.push(await askName(r,order[i],a.full,a.people,'یادآوری',i,tot));
+    const fr=[];for(let j=0;j<b.c.items.length;j++){const x=await askItem(r,b.c.items[j],'یادآوری',order.length+j,tot,routeHTML(b.c.items,fr));fr.push(x);fin.push(x)}
+    const del=fin.reduce((s,x)=>s+x.score,0)/fin.length,imm=(a.acc+b.acc+c.acc)/3;
+    record('daily',Math.round((la+lb+lc)/3),imm,{del:Math.round(del*100)});saveP();
+    const gap=imm-del;
+    stage('نتیجه‌ی امروز','',`<h2 style="margin:0">تمرین امروز تمام شد</h2>
+    <div class="res" style="gap:14px">
+      <div><div class="row" style="justify-content:space-between"><b>بلافاصله بعد از شنیدن</b><b>${pc(imm)}</b></div><div class="bar" style="height:16px"><i style="width:${imm*100}%"></i></div></div>
+      <div><div class="row" style="justify-content:space-between"><b>${fa(mins)} دقیقه بعد</b><b>${pc(del)}</b></div><div class="bar" style="height:16px"><i style="width:${del*100}%;background:var(--saf)"></i></div></div>
+    </div>
+    <div class="tip">${gap>.15?'بین یادآوری فوری و چند دقیقه بعد فاصله افتاده؛ یعنی اطلاعات وارد ذهن شده ولی تثبیت نشده. ترفند: چند ثانیه بعد از شنیدن، و دوباره یک دقیقه بعد، در ذهنت مرورش کن.':del>=.8?'عالی! چیزهایی که شنیدی بعد از چند دقیقه هم سر جایشان بودند. همین را فردا در یک گفتگوی واقعی امتحان کن.':'خوب است. با هر روز تمرین، عدد دوم (چند دقیقه بعد) باید به عدد اول نزدیک‌تر شود.'}</div>
+    <div class="res">${[['names',la,da],['phone',lb,db],['msg',lc,dc]].map(([m,l,d])=>`<div class="it"><span class="mk ${d>0?'y':d<0?'n':'h'}" aria-hidden="true">${d>0?'↑':d<0?'↓':'='}</span><div><b>${TITLES[m]}</b><div class="mute" style="font-size:14px">سطح ${fa(l)}${d?` ← ${fa(l+d)}`:''}</div></div></div>`).join('')}</div>
+    <p class="chip">${fa(streak())} روز پشت سر هم تمرین</p>
+    <div class="row" style="justify-content:center"><button class="btn saf" data-nav="prog">دیدن پیشرفت</button><button class="btn alt" data-nav="home">صفحه‌ی اصلی</button></div>`);
+  }catch(e){fail(e)}
+}
+
+/* ---------- screens ---------- */
+let tT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tT);tT=setTimeout(()=>{t.hidden=true},3800)}
+const MISSIONS=['امروز وقتی کسی خودش را معرفی کرد، اسمش را همان لحظه یک بار بلند تکرار کن.','اسم یک فروشنده، صندوقدار یا نگهبان را بپرس و موقع خداحافظی با اسم صدایش کن.','امشب قبل از خواب، اسم همه‌ی کسانی را که امروز با آن‌ها حرف زدی در ذهنت مرور کن.','وقتی کسی آدرس یا شماره داد، قبل از یادداشت کردن یک بار برایش بازگو کن.','از یک تماس تلفنی امروز، جواب ۵ سؤال را در ذهنت بده: چه کسی، چه چیزی، کی، کجا، چه کاری.','یک خبر یا پادکست کوتاه گوش کن و ده دقیقه بعد سه نکته‌اش را بلند بگو.','در یک جمع، بعد از معرفی‌ها، اسم همه را یکی‌یکی در ذهنت مرور کن.'];
+const mission=()=>{const d=new Date();return MISSIONS[Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)%MISSIONS.length]};
+const MICON={names:'<svg viewBox="0 0 32 32" fill="#fff"><circle cx="12" cy="11" r="5"/><path d="M3 27c0-6 4-9 9-9s9 3 9 9z"/><circle cx="22" cy="9" r="4" opacity=".7"/><path d="M19 17c5-1 10 2 10 8h-6c0-3-1-6-4-8z" opacity=".7"/></svg>',phone:'<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>',msg:'<svg viewBox="0 0 32 32" fill="#1b1400"><path d="M5 6h22a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H13l-6 5v-5H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"/><path d="M9 12h14M9 16h9" stroke="#f0a30a" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+const MCOL={names:'var(--lapbg)',phone:'var(--tq)',msg:'var(--saf)'};
+const DESC={names:'معرفی چند نفر را می‌شنوی و بعد چهره‌ها را با اسمشان جفت می‌کنی.',phone:'پشت تلفن آدرس یا شماره می‌دهند؛ بعد از یک حواس‌پرتی، تکه‌به‌تکه بازسازی‌اش می‌کنی.',msg:'یک پیام تلفنی با چند جزئیات؛ بعد می‌گویی چه کسی، چه چیزی، کی و کجا.'};
+function voiceStatus(){
+  const m=mode();
+  if(m==='claude')return'صدای گوینده فعال است: جمله‌ها را می‌شنوی و متن پشت پرده می‌ماند.';
+  if(m==='browser')return'صدای فارسی مرورگر فعال است: جمله‌ها را می‌شنوی.';
+  return S.voice==='flash'?'حالت نوشتاری انتخاب شده: جمله‌ها تکه‌تکه نمایش داده می‌شوند و بعد محو می‌شوند.':'هنوز صدای فارسی پیدا نشده؛ جمله‌ها تکه‌تکه نمایش داده می‌شوند و محو می‌شوند. در مرورگر Edge صدای فارسی معمولاً در دسترس است.';
+}
+function heroSVG(){
+  const L=[{g:'f',skin:'#f3c9a8',hair:'#3b2417',hs:0,shirt:'#c2343f',bg:'#ffefc9',scarf:true,sc:'#1d3a8f',glasses:0},{g:'m',skin:'#e0a77c',hair:'#1f1a17',hs:1,shirt:'#1d3a8f',bg:'#fde2e4',glasses:1,beard:true},{g:'f',skin:'#f6d3b3',hair:'#8a5a2b',hs:2,shirt:'#f0a30a',bg:'#dfe9ff',ear:true}];
+  const pos=[[38,140,100],[150,96,124],[282,144,100]],bub=[[88,104,'نرگس شیرازی'],[212,54,'آرش کیانی'],[318,108,'پلاک ۱۴، طبقه‌ی دوم']];
+  return`<svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><defs><pattern id="hp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M20 2 38 20 20 38 2 20Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/><circle cx="20" cy="20" r="3" fill="#fff" fill-opacity=".25"/></pattern>${pos.map((p,i)=>`<clipPath id="hc${i}"><circle cx="${p[0]+p[2]/2}" cy="${p[1]+p[2]/2}" r="${p[2]/2}"/></clipPath>`).join('')}</defs>
+  <rect width="400" height="270" fill="#0f9ea3"/><rect width="400" height="270" fill="url(#hp)"/><path d="M0 250C80 236 320 236 400 250V270H0Z" fill="#0b7f84"/>
+  ${pos.map((p,i)=>`<circle cx="${p[0]+p[2]/2}" cy="${p[1]+p[2]/2}" r="${p[2]/2+5}" fill="#fff"/><g clip-path="url(#hc${i})">${avatar(L[i]).replace('<svg ',`<svg x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[2]}" `)}</g>`).join('')}
+  ${bub.map(([x,y,t])=>{const w=t.length*8.4+26;return`<g><rect x="${x-w/2}" y="${y-17}" width="${w}" height="34" rx="17" fill="#fff"/><path d="M${x-6} ${y+15}l6 10 6-10z" fill="#fff"/><text x="${x}" y="${y+6}" text-anchor="middle" direction="rtl" font-family="Vazirmatn,Tahoma,sans-serif" font-weight="700" font-size="15" fill="#1d3a8f">${t}</text></g>`}).join('')}</svg>`;
+}
+function home(){
+  const st=streak(),done=P.mission.d===today()&&P.mission.done;
+  view.innerHTML=`<section class="hero"><div class="txt"><h1>اسم‌ها، آدرس‌ها و حرف‌ها یادت بماند</h1><p>روزی حدود ده دقیقه: می‌شنوی، سرت به کار دیگری گرم می‌شود، و بعد به یاد می‌آوری؛ درست مثل زندگی واقعی.</p>
+  <div class="steps"><span>آشنایی با چند نفر</span><span>آدرس پشت تلفن</span><span>پیام تلفنی</span><span>یادآوری چند دقیقه بعد</span></div>
+  <div class="row"><button class="btn saf" data-daily>شروع تمرین امروز</button><span class="chip" style="background:rgba(255,255,255,.16);color:#fff">${st?`${fa(st)} روز پشت سر هم`:'اولین روز تمرین'}</span></div></div><div class="pic">${heroSVG()}</div></section>
+  <h2 style="margin:26px 0 0">تمرین آزاد</h2>
+  <div class="grid modes">${['names','phone','msg'].map(m=>`<button class="mode" data-play="${m}"><span class="ico" style="background:${MCOL[m]}">${MICON[m]}</span><b>${TITLES[m]}</b><small>${DESC[m]}</small><span class="lvl">سطح ${fa(P.lv[m])} از ۸<span class="bar"><i style="width:${P.lv[m]/8*100}%"></i></span></span></button>`).join('')}</div>
+  <div class="grid two"><div class="card mission"><h3>مأموریت امروز در دنیای واقعی</h3><p>${mission()}</p><label class="row" style="cursor:pointer"><input type="checkbox" id="msn" ${done?'checked':''} style="width:22px;height:22px;accent-color:var(--lap)"> انجامش دادم</label></div>
+  <div class="card"><h3>صدای بازی</h3><p class="mute" id="vstat">${voiceStatus()}</p><button class="btn alt" data-nav="set">تنظیم صدا و سرعت</button></div></div>`;
+}
+function tech(){
+  view.innerHTML=`<h1>فنون به خاطر سپردن</h1><p class="mute" style="max-width:720px">بیشتر وقت‌ها مشکل «فراموش کردن» نیست؛ اطلاعات از اول درست وارد حافظه نشده. این روش‌ها همان لحظه‌ی ورود را قوی می‌کنند و بازی دقیقاً همین‌ها را تمرین می‌دهد.</p>
+  <div class="card"><h2>روش ۴ت برای اسم‌ها</h2><div class="tbig"><div><b>توجه</b><span>لحظه‌ی شنیدن اسم، به جمله‌ی بعدی خودت فکر نکن.</span></div><div><b>تکرار</b><span>همان لحظه بلند بگو: «خوشبختم آقای کیانی».</span></div><div><b>تصویر</b><span>اسم را به یک تصویر وصل کن: آهنگر یعنی پتک.</span></div><div><b>تثبیت</b><span>ده ثانیه بعد، یک دقیقه بعد و موقع خداحافظی مرورش کن.</span></div></div>
+  <ul><li>اگر اسم را درست نشنیدی، بپرس: «ببخشید، اسمتان را دوباره می‌گویید؟» این بی‌ادبی نیست؛ نشانه‌ی توجه است.</li><li>اسم را در گفتگو به کار ببر: «آقای کیانی، شما اهل کجا هستید؟»</li><li>اگر اسم معنای روشنی ندارد، به یک آشنا با همان اسم فکر کن و او را کنار این آدم تصور کن.</li></ul></div>
+  <div class="grid tech" style="margin-top:16px">
+  <div class="card"><h3>آدرس پشت تلفن</h3><ol><li><b>تکه‌تکه کن:</b> خیابان اصلی، نشانی، کوچه، پلاک، طبقه. ذهن حدود چهار تکه را راحت نگه می‌دارد.</li><li><b>مسیر را راه برو:</b> خودت را تصور کن که می‌پیچی، از جلوی داروخانه رد می‌شوی و وارد کوچه می‌شوی.</li><li><b>بازگو کن:</b> «پس شریعتی، بعد از پل، کوچه‌ی نسترن، پلاک ۱۸؛ درسته؟» هم تکرار است، هم اشتباه را می‌گیرد.</li><li><b>عدد را معنادار کن:</b> ۱۸ یعنی سن کنکور، ۱۴ یعنی دو تا هفت.</li></ol></div>
+  <div class="card"><h3>شماره‌ی تلفن</h3><ol><li>شماره را گروهی بشنو و بگو: ۰۹۱۲، ۳۴۵، ۶۷، ۸۹؛ نه یازده رقم جدا.</li><li>پیش‌شماره را معمولاً می‌دانی؛ تمرکز را روی هفت رقم آخر بگذار.</li><li>هر گروه را یک بار با صدای بلند تکرار کن.</li></ol></div>
+  <div class="card"><h3>پیام و موضوع</h3><ol><li>قبل از شنیدن، قالب <b>۵ سؤال</b> را آماده کن: چه کسی؟ چه چیزی؟ کی؟ کجا؟ چه کاری باید بکنم؟</li><li>آخر صحبت، پیام را در یک جمله خلاصه کن و برای گوینده بازگو کن.</li><li>اگر جایی مبهم بود، همان لحظه بپرس؛ سؤال پرسیدن خودش به ثبت شدن کمک می‌کند.</li></ol></div>
+  <div class="card"><h3>چرا چند دقیقه بعد پاک می‌شود؟</h3><p>حافظه‌ی کوتاه‌مدت بدون مرور فقط چند ثانیه تا حدود نیم دقیقه دوام دارد و هر حرف تازه جای قبلی را می‌گیرد. چیزی که بلند تکرار شده، تصویر گرفته و چند بار به یاد آورده شده، ماندگار می‌شود. یادآوری با فاصله (چند ثانیه، یک دقیقه، چند دقیقه بعد) قوی‌ترین تمرین است؛ مرحله‌ی آخر تمرین روزانه برای همین است.</p></div></div>
+  <div class="card" style="margin-top:16px"><h3>دو نکته‌ی واقعی</h3><ul><li>حافظه‌ی خوب یعنی تمرین و ابزار مناسب با هم: هر وقت ممکن است، آدرس یا شماره را همان لحظه یادداشت کن یا بخواه پیامک کنند. این تمرین‌ها برای وقت‌هایی است که قلم دستت نیست.</li><li>کم‌خوابی، استرس و حواس‌پرتی روی حافظه‌ی کوتاه‌مدت اثر زیادی دارند. اگر این مشکل تازه شروع شده یا رو به بدتر شدن است، بهتر است با پزشک مشورت کنی.</li></ul></div>`;
+}
+const fdate=d=>{const [y,m,dd]=d.split('-').map(Number);try{return new Date(y,m-1,dd).toLocaleDateString('fa-IR',{month:'short',day:'numeric'})}catch(e){return fa(d)}};
+function prog(){
+  const dl=P.hist.filter(h=>h.m==='daily').slice(-10),rec=P.hist.slice(-8).reverse();
+  view.innerHTML=`<h1>پیشرفت</h1><p class="mute">${dbState==='db'?'پیشرفتت در حساب Claude ذخیره می‌شود و روی هر دستگاهی با همین حساب می‌ماند.':'پیشرفتت در همین مرورگر ذخیره می‌شود.'}</p>
+  <div class="card"><div class="stats3"><div><b>${fa(streak())}</b><span>روز پشت سر هم</span></div><div><b>${fa(P.hist.filter(h=>h.m!=='daily').length)}</b><span>دور تمرین</span></div><div><b>${fa(P.xp)}</b><span>امتیاز</span></div></div></div>
+  <div class="grid two"><div class="card"><h3>سطح هر بخش</h3>${['names','phone','msg'].map(m=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span>${TITLES[m]}</span><b>سطح ${fa(P.lv[m])} از ۸</b></div><div class="bar" style="height:12px"><i style="width:${P.lv[m]/8*100}%"></i></div></div>`).join('')}</div>
+  <div class="card"><h3>یادآوری فوری و چند دقیقه بعد</h3>${dl.length?`<p class="note" style="margin-top:-4px"><span style="color:var(--tq)">■</span> بلافاصله &nbsp; <span style="color:var(--saf)">■</span> چند دقیقه بعد</p><div class="hist">${dl.map(h=>`<div class="hrow"><span>${fdate(h.d)}</span><div style="display:grid;gap:3px"><div class="bar" style="height:9px"><i style="width:${h.acc}%"></i></div><div class="bar" style="height:9px"><i class="d" style="width:${h.del}%"></i></div></div><span>${fa(h.del)}٪</span></div>`).join('')}</div>`:'<p class="mute">بعد از اولین «تمرین امروز» این‌جا می‌بینی چند دقیقه بعد چقدر یادت مانده؛ همان چیزی که می‌خواهی بهتر شود.</p>'}</div></div>
+  <div class="card" style="margin-top:16px"><h3>دورهای اخیر</h3>${rec.length?`<div class="res" style="max-width:none">${rec.map(h=>`<div class="it"><span class="mk ${h.acc>=85?'y':h.acc>=50?'h':'n'}" aria-hidden="true">${fa(h.lv)}</span><div style="flex:1"><b>${TITLES[h.m]}</b><div class="mute" style="font-size:14px">${fdate(h.d)} · سطح ${fa(h.lv)}</div></div><b>${fa(h.acc)}٪</b></div>`).join('')}</div>`:'<p class="mute">هنوز دوری ثبت نشده.</p>'}</div>`;
+}
+const seg=(key,opts)=>`<div class="seg" role="group">${opts.map(([v,t,dis])=>`<button type="button" data-set="${key}" data-val="${v}" aria-pressed="${String(S[key])===String(v)}" ${dis?'disabled':''}>${t}</button>`).join('')}</div>`;
+let resetAsk=false;
+function settings(){
+  view.innerHTML=`<h1>تنظیمات</h1><div class="set">
+  <div class="card"><h3>نحوه‌ی شنیدن</h3><p class="mute" style="margin:0" id="vstat">${voiceStatus()}</p>${seg('voice',[['auto','صدا (خودکار)'],['browser','صدای مرورگر',!AUD.bv],['flash','فقط نوشته‌ی لحظه‌ای']])}
+  ${AUD.tts?`<h3 style="margin-top:6px">صدای گوینده</h3>${seg('cv',[['','پیش‌فرض'],['buttery','صدای ۱'],['airy','صدای ۲'],['glassy','صدای ۳'],['rounded','صدای ۴']])}`:''}
+  <div class="row"><button class="btn tq" type="button" data-test>${I.again}آزمایش صدا</button></div><div class="bubble" id="tb2" style="font-size:18px"><span class="mute">جمله‌ی آزمایشی این‌جا پخش می‌شود.</span></div></div>
+  <div class="card"><h3>سرعت گفتن</h3>${seg('rate',[[0.85,'آرام'],[1,'معمولی'],[1.2,'تند']])}</div>
+  <div class="card"><h3>متن جمله‌ها هنگام پخش صدا</h3>${seg('subs',[[false,'پنهان (تمرین واقعی)'],[true,'نمایش']])}<p class="note" style="margin:0">در حالت پنهان، متن تار می‌ماند و با دکمه‌ی «نمایش متن» دیده می‌شود.</p></div>
+  <div class="card"><h3>ایده‌ی تصویرسازی برای اسم‌ها</h3>${seg('hints',[[true,'روشن'],[false,'خاموش']])}<p class="note" style="margin:0">وقتی خودت تصویر ساختن را یاد گرفتی، خاموشش کن.</p></div>
+  <div class="card"><h3>بردن پیشرفت به دستگاه دیگر</h3><p class="note" style="margin:0">هر مرورگر پیشرفت خودش را جدا نگه می‌دارد. این‌جا کد پیشرفت را کپی کن و در دستگاه دیگر، در همین بخش بچسبان. پیشرفت آن دستگاه با این کد جایگزین می‌شود.</p>
+  <div class="row"><button class="btn alt" type="button" data-export>کپی کد پیشرفت</button></div>
+  <label for="impc" style="font-weight:700">چسباندن کد از دستگاه دیگر</label><div class="field"><input type="text" id="impc" dir="ltr" autocomplete="off" spellcheck="false" placeholder="YM1..." style="font-size:15px"><button class="btn" type="button" data-import>وارد کردن</button></div></div>
+  <div class="card"><h3>شروع دوباره</h3>${resetAsk?`<div class="confirm"><span>همه‌ی سطح‌ها و سابقه پاک شود؟ این کار برگشت ندارد.</span><button class="btn" type="button" data-reset="yes" style="background:var(--bad)">بله، پاک کن</button><button class="btn ghost" type="button" data-reset="no">نه</button></div>`:'<div><button class="btn ghost" type="button" data-reset="ask">پاک کردن پیشرفت</button></div>'}</div></div>`;
+}
+function refreshVoice(){const v=$('#vstat');if(v)v.textContent=voiceStatus();if(CUR==='set')settings()}
+async function testVoice(){
+  const r=RUN,b=$('#tb2');if(!b)return;
+  try{await speak('سلام! من نرگس آهنگر هستم، همکار جدیدتان. خوشبختم.',r,b);const tx=$('[data-tx]',b);if(tx)tx.classList.remove('blur')}catch(e){}
+}
+
+/* ---------- moving progress between devices ---------- */
+function codeOf(){const o=JSON.parse(JSON.stringify(P));o.hist=o.hist.slice(-40);o.days=o.days.slice(-150);return'YM1.'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function copyCode(){
+  const c=codeOf(),box=$('#impc');
+  const manual=()=>{if(box){box.value=c;box.focus();box.select()}toast('کپی خودکار نشد؛ کد در کادر پایین است. خودت کپی‌اش کن.')};
+  try{navigator.clipboard.writeText(c).then(()=>toast('کد پیشرفت کپی شد. در دستگاه دیگر، در تنظیمات بچسبانش.')).catch(manual)}catch(e){manual()}
+}
+function importCode(s){
+  try{
+    s=String(s).trim();if(!s.startsWith('YM1.'))throw 0;
+    const o=JSON.parse(decodeURIComponent(escape(atob(s.slice(4)))));if(!o||typeof o!=='object'||!o.lv)throw 0;
+    const n=DEF(),isD=d=>typeof d==='string'&&/^\d{4}-\d\d-\d\d$/.test(d),num=(x,a,b)=>clamp(Math.round(+x||0),a,b);
+    for(const k of ['names','phone','msg'])n.lv[k]=num(o.lv[k],1,8);
+    n.xp=num(o.xp,0,1e7);
+    n.days=Array.isArray(o.days)?o.days.filter(isD).slice(-400):[];
+    n.hist=Array.isArray(o.hist)?o.hist.filter(h=>h&&isD(h.d)&&TITLES[h.m]).map(h=>{const x={d:h.d,t:num(h.t,0,4e12),m:h.m,lv:num(h.lv,1,8),acc:num(h.acc,0,100)};if(h.del!=null)x.del=num(h.del,0,100);return x}).slice(-80):[];
+    P=n;saveP();toast('پیشرفت وارد شد.');go('prog');
+  }catch(e){toast('این کد درست نیست؛ دوباره کپی و جای‌گذاری کن.')}
+}
+
+/* ---------- dictation ---------- */
+let micInput=null,micEl=null,dictOn=false;
+function setupDict(d){
+  AUD.dict=d;
+  try{
+    d.onFinal(({text})=>{if(micInput&&document.contains(micInput)){micInput.value=(micInput.value+' '+text).trim();micInput.placeholder=''}});
+    d.onPartial(({text})=>{if(micInput)micInput.placeholder=text});
+    d.onState(({state})=>{dictOn=state==='listening';$$('[data-mic]').forEach(x=>x.classList.toggle('on',dictOn&&x===micEl))});
+  }catch(e){}
+}
+function micToggle(b){
+  const d=AUD.dict;if(!d)return;
+  if(dictOn){d.stop().catch(()=>{});return}
+  micInput=b.parentElement.querySelector('input');micEl=b;
+  d.start().catch(err=>{if(err&&err.code==='not_granted'){AUD.dict=null;$$('[data-mic]').forEach(x=>x.remove());toast('دسترسی به میکروفون داده نشد؛ می‌توانی تایپ کنی.')}});
+}
+
+/* ---------- navigation and boot ---------- */
+function go(v){
+  newRun();CUR=v;resetAsk=v==='set'?resetAsk:false;
+  $$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.nav===v)));
+  ({home,tech,prog,set:settings}[v]||home)();
+  window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const nav=t.closest('[data-nav]');if(nav){e.preventDefault();go(nav.dataset.nav);return}
+  if(t.closest('[data-quit]')){go('home');return}
+  if(t.closest('[data-daily]')){daily();return}
+  const pl=t.closest('[data-play]');if(pl){play(pl.dataset.play);return}
+  const rv=t.closest('[data-reveal]');if(rv){$$('[data-tx]',view).forEach(x=>x.classList.remove('blur'));rv.remove();return}
+  const tg=t.closest('[data-tog]');if(tg&&!tg.disabled){tg.classList.toggle('sel');tg.setAttribute('aria-pressed',String(tg.classList.contains('sel')));return}
+  const mic=t.closest('[data-mic]');if(mic){micToggle(mic);return}
+  const st=t.closest('[data-set]');if(st){const k=st.dataset.set,v=st.dataset.val;S[k]=k==='rate'?+v:(v==='true'?true:v==='false'?false:v);saveS();settings();return}
+  if(t.closest('[data-test]')){testVoice();return}
+  if(t.closest('[data-export]')){copyCode();return}
+  if(t.closest('[data-import]')){importCode($('#impc')?$('#impc').value:'');return}
+  const rs=t.closest('[data-reset]');if(rs){const a=rs.dataset.reset;if(a==='yes'){P=DEF();saveP();resetAsk=false;toast('پیشرفت پاک شد.')}else resetAsk=a==='ask';settings();return}
+});
+document.addEventListener('change',e=>{if(e.target.id==='msn'){P.mission={d:today(),i:0,done:e.target.checked};saveP();if(e.target.checked)toast('آفرین! همین کار واقعی است که حافظه را قوی می‌کند.')}});
+let capsDone=false;
+function caps(){
+  if(capsDone)return;const C=window.claude;if(!C||typeof C.use!=='function')return;capsDone=true;
+  C.use('tts').then(t=>{if(t){AUD.tts=t;refreshVoice()}}).catch(()=>{});
+  C.use('dictation').then(d=>{if(d)setupDict(d)}).catch(()=>{});
+  dbInit();
+}
+go('home');
+caps();window.addEventListener('load',caps);setTimeout(caps,1500);setTimeout(caps,5000);
+}
+</script>
+</body>
+</html>
