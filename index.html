@@ -184,6 +184,9 @@ input:focus,select:focus{outline:none;border-color:var(--lap)}
 .seg button:disabled{opacity:.4;cursor:default}
 .note{font-size:14px;color:var(--mute)}
 .toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:15px;z-index:9;max-width:90vw}
+.vban{background:var(--safs);border:2px solid var(--saf);border-radius:18px;padding:14px 18px;margin-bottom:16px;display:grid;gap:8px;justify-items:start}
+.vban p{margin:0}
+[hidden]{display:none!important}
 .confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bads);padding:10px 12px;border-radius:12px}
 @media (max-width:760px){
 .hero{grid-template-columns:minmax(0,1fr)}
@@ -246,11 +249,14 @@ function lev(a,b){
   for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
   return p[n];
 }
-/* 2 = exact, 1 = small spelling slip, 0 = wrong */
+/* 2 = exact, 1 = small spelling slip, 0 = wrong (another real name from the game is always wrong) */
+let KNOWN=null;
 function match(input,target){
   const a=norm(input),b=norm(target);
   if(!a)return 0;
   if(a===b)return 2;
+  if(!KNOWN)KNOWN=new Set([...MALE,...FEMALE,...LAST].map(x=>x[0]).concat(SIMILAR.flat(),SIMFIRST.m.flat(),SIMFIRST.f.flat()).map(norm));
+  if(KNOWN.has(a))return 0;
   const d=lev(a,b);
   if(b.length>=4&&d<=1)return 1;
   if(b.length>=7&&d<=2)return 1;
@@ -293,7 +299,9 @@ const SHIRT=['#1d3a8f','#0f9ea3','#f0a30a','#c2343f','#6a4bb5','#2f8f4e','#e0672
 const BGC=['#dfe9ff','#d6f3f2','#ffefc9','#fde2e4','#ece3ff','#e1f4e5','#ffe3d3','#e6e9f0'];
 
 /* ---------- message templates ---------- */
-const mc=(q,a,pool,k)=>({t:'mc',q,a,opts:shuffle([a,...sampleK([...new Set(pool)].filter(x=>x!==a),k-1)])});
+const mcOpts=(a,pool,k)=>shuffle([a,...sampleK([...new Set(pool)].filter(x=>x!==a),k-1)]);
+const mc=(q,a,pool,k)=>({t:'mc',q,a,pool,k,opts:mcOpts(a,pool,k)});
+const fresh=it=>it.t==='mc'?Object.assign({},it,{opts:mcOpts(it.a,it.pool,it.k)}):it.t==='multi'?Object.assign({},it,{opts:shuffle(it.opts)}):it;
 const kOpt=l=>l<=2?3:l<=5?4:5;
 const surnames=()=>LAST.map(x=>x[0]);
 const firstAll=()=>[...MALE,...FEMALE].map(x=>x[0]);
@@ -452,7 +460,7 @@ async function dbInit(){
 /* ---------- audio ---------- */
 const AUD={tts:null,dict:null,bv:null,keep:null};
 function loadVoices(){try{const vs=speechSynthesis.getVoices().filter(v=>/^fa/i.test(v.lang)||/persian|farsi/i.test(v.name));AUD.bv=vs.find(v=>/natural|online/i.test(v.name))||vs[0]||null}catch(e){}}
-if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',loadVoices)}catch(e){}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.addEventListener('voiceschanged',()=>{const o=AUD.bv&&AUD.bv.name;loadVoices();if((AUD.bv&&AUD.bv.name)!==o)refreshVoice()})}catch(e){}}
 function mode(){
   const v=S.voice;
   if(v==='flash')return'flash';
@@ -461,13 +469,16 @@ function mode(){
 }
 function stopAudio(){try{AUD.tts&&AUD.tts.stop()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}}
 function bSpeak(text){
-  return new Promise(res=>{
+  return new Promise((res,rej)=>{
     const parts=text.match(/[^.!؟?؛]+[.!؟?؛]?/g)||[text];let i=0;
     const next=()=>{
       if(i>=parts.length)return res();
       const u=new SpeechSynthesisUtterance(parts[i++].trim());u.voice=AUD.bv;u.lang=AUD.bv.lang;u.rate=S.rate;AUD.keep=u;
-      let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(t);next()};
-      u.onend=fin;u.onerror=fin;const t=setTimeout(fin,1800+u.text.length*120/S.rate);speechSynthesis.speak(u);
+      let done=false,t;
+      const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(ok)next();else{speechSynthesis.cancel();rej(new Error('voice'))}};
+      u.onstart=()=>{if(done)return;clearTimeout(t);t=setTimeout(()=>fin(true),4000+u.text.length*200/S.rate)};
+      u.onend=()=>fin(true);u.onerror=()=>fin(false);
+      t=setTimeout(()=>fin(false),9000);speechSynthesis.speak(u);
     };
     speechSynthesis.cancel();next();
   });
@@ -495,11 +506,12 @@ async function speak(text,r,box){
   box.innerHTML=WAVE+`<div class="${S.subs?'':'blur'}" data-tx>${esc(text)}</div>`;
   try{
     if(m==='claude'){const o={language:'fa',rate:S.rate};if(S.cv)o.voice=S.cv;await AUD.tts.speak(text,o)}
-    else await bSpeak(text);
+    else{await bSpeak(text);AUD.bf=0}
   }catch(e){
     if(r!==RUN)throw new Abort();
     if(m==='claude'){AUD.fails=(AUD.fails||0)+1;if(AUD.fails>=2||(e&&e.code==='not_granted'))AUD.tts=null}
-    toast(AUD.tts||m==='browser'?'پخش صدا ممکن نشد؛ این بار جمله به‌صورت نوشته نمایش داده می‌شود.':'صدای گوینده در دسترس نیست؛ از این به بعد جمله‌ها نوشته نمایش داده می‌شوند.');
+    else if((AUD.bf=(AUD.bf||0)+1)>=2)AUD.bv=null;
+    toast(mode()!=='flash'?'پخش صدا ممکن نشد؛ این بار جمله به‌صورت نوشته نمایش داده می‌شود.':'صدای گوینده در دسترس نیست؛ از این به بعد جمله‌ها نوشته نمایش داده می‌شوند.');
     box.classList.remove('talk');await flash(text,r,box);return;
   }
   if(r!==RUN)throw new Abort();
@@ -571,7 +583,6 @@ function makePeople(l){
   }
   makeLooks(people);return shuffle(people);
 }
-const ttl=p=>(p.g==='m'?'آقای ':'خانم ')+p.last;
 const fullName=p=>p.first+' '+p.last;
 function introLine(p,full){
   if(!full)return`سلام، من ${p.first} هستم. ${p.line}`;
@@ -589,11 +600,11 @@ async function meet(r,p,full,cfg,i,n){
   const line=introLine(p,full);let replay=1;
   await sleep(350,r);await speak(line,r,$('#bb'));
   for(;;){
-    $('#after').innerHTML=`${revealBtn()}<p class="say" style="margin:0">بلند بگو: «${full?'خوشبختم، '+esc(ttl(p)):'سلام '+esc(p.first)+'، خوشبختم'}»</p>${S.hints?`<div class="tip">تصویر ذهنی: ${hintFor(p,full)}</div>`:''}${cfg.t?`<div class="timer"><i id="tb"></i></div>`:''}<div class="row" style="justify-content:center">${replay?`<button class="btn alt" data-a="again">${I.again}ببخشید، دوباره؟</button>`:''}<button class="btn" data-a="next">${i<n-1?'نفر بعدی':'ادامه'}</button></div>`;
+    $('#after').innerHTML=`<div><p class="say" style="margin:0">بلند بگو: «${full?'خوشبختم، '+(p.g==='m'?'آقای':'خانم')+' …':'سلام …، خوشبختم'}»</p><p class="note" style="margin:0">به جای نقطه‌ها، اسمی را بگو که ${mode()==='flash'?'خواندی':'شنیدی'}.</p></div><div class="tip" data-hid ${S.subs?'':'hidden'}>اسم: <b>${esc(full?fullName(p):p.first)}</b>${S.hints?`<br>تصویر ذهنی: ${hintFor(p,full)}`:''}</div>${S.subs?'':`<button class="btn ghost" type="button" data-reveal style="min-height:38px;padding:4px 14px;font-size:14px">${S.hints?'دیدن اسم و ایده‌ی تصویر':'دیدن اسم'}</button>`}${cfg.t?`<div class="timer"><i id="tb"></i></div>`:''}<div class="row" style="justify-content:center">${replay?`<button class="btn alt" data-a="again">${I.again}ببخشید، دوباره؟</button>`:''}<button class="btn" data-a="next">${i<n-1?'نفر بعدی':'ادامه'}</button></div>`;
     if(cfg.t){const tb=$('#tb');requestAnimationFrame(()=>requestAnimationFrame(()=>{tb.style.transition=`width ${cfg.t}s linear`;tb.style.width='0%'}))}
     const x=await act(r,cfg.t?cfg.t*1000:0);
     if(x.a==='again'){replay=0;$('#after').innerHTML='';await speak(line,r,$('#bb'));continue}
-    return replay===0;
+    return;
   }
 }
 async function askName(r,p,full,people,head,i,n){
@@ -627,12 +638,12 @@ async function askName(r,p,full,people,head,i,n){
 async function namesRound(r,l,head='آشنایی در مهمانی'){
   const cfg=NL[l],people=makePeople(l),n=people.length;
   await intro(r,head,`${fa(n)} نفر`,`در یک مهمانی با ${fa(n)} نفر آشنا می‌شوی. ${cfg.full?'اسم و فامیل':'اسم'} هرکدام را به خاطر بسپار.`,`<b>روش ۴ت:</b> با <b>توجه</b> گوش کن، اسم را بلند <b>تکرار</b> کن، برایش <b>تصویر</b> بساز، و چند ثانیه بعد در ذهنت مرورش کن تا <b>تثبیت</b> شود.${cfg.t?`<br>در این سطح برای هر نفر فقط ${fa(cfg.t)} ثانیه وقت داری؛ مثل یک دیدار واقعی.`:''}`);
-  const t0=Date.now();let asked=0;
-  for(let i=0;i<n;i++)if(await meet(r,people[i],cfg.full,cfg,i,n))asked++;
+  for(let i=0;i<n;i++)await meet(r,people[i],cfg.full,cfg,i,n);
+  const t0=Date.now();
   await distract(r,l,'میزبان سرگرم صحبت است و چند حساب سریع از تو می‌پرسد…');
   const order=shuffle(people),res=[];
   for(let i=0;i<n;i++)res.push(await askName(r,order[i],cfg.full,people,'اسم‌ها یادت هست؟',i,n));
-  return{acc:res.reduce((a,b)=>a+b.score,0)/n,res,people,full:cfg.full,t0,asked};
+  return{acc:res.reduce((a,b)=>a+b.score,0)/n,res,people,full:cfg.full,t0};
 }
 
 /* ---------- generic question ---------- */
@@ -702,10 +713,11 @@ async function phoneRound(r,l,forceAddr){
   const isNum=!forceAddr&&l>=2&&Math.random()<.35,c=isNum?makeNumber():makeAddr(l);
   await intro(r,'تماس تلفنی',isNum?'شماره':'آدرس',isNum?'یک نفر پشت تلفن شماره‌اش را می‌گوید و قلم دستت نیست!':`یک نفر پشت تلفن آدرس می‌دهد (${fa(c.items.length)} تکه) و قلم دستت نیست!`,isNum?'شماره را <b>گروه‌گروه</b> بشنو، نه رقم به رقم.':'آدرس را <b>تکه‌تکه</b> کن و مسیر را در ذهنت <b>راه برو</b>: از خیابان اصلی بپیچ، از کنار نشانی رد شو، وارد کوچه شو…');
   await call(r,c.who,c.text,'تماس تلفنی',c.kind);
+  const t0=Date.now();
   await distract(r,l,'تماس قطع شد و یک نفر دیگر با تو حرف می‌زند…');
   const res=[];
   for(let i=0;i<c.items.length;i++)res.push(await askItem(r,c.items[i],isNum?'شماره یادت هست؟':'آدرس یادت هست؟',i,c.items.length,isNum?'':routeHTML(c.items,res)));
-  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,c};
+  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,c,t0};
 }
 async function msgRound(r,l){
   const m=pick(MSGS)(l),nq=clamp(l+1,2,m.qs.length);
@@ -713,10 +725,11 @@ async function msgRound(r,l){
   const qs=[...new Set(idx)].sort((a,b)=>a-b).map(i=>m.qs[i]);
   await intro(r,'پیام تلفنی',`${fa(qs.length)} سؤال`,'یک نفر پشت تلفن پیامی می‌دهد. بعد از تماس، از جزئیاتش سؤال می‌شود.','قبل از تماس، قالب <b>۵ سؤال</b> را در ذهنت آماده کن: چه کسی؟ چه چیزی؟ کی؟ کجا؟ چه کاری باید بکنم؟');
   await call(r,m.who,m.text,'پیام تلفنی','msg');
+  const t0=Date.now();
   await distract(r,Math.max(1,l-1),'قبل از این که کاری بکنی، یک نفر سؤال دیگری می‌پرسد…');
   const res=[];
   for(let i=0;i<qs.length;i++)res.push(await askItem(r,qs[i],'پیام یادت هست؟',i,qs.length));
-  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,m};
+  return{acc:res.reduce((a,b)=>a+b.score,0)/res.length,res,m,qs,t0};
 }
 
 /* ---------- results and sessions ---------- */
@@ -738,6 +751,15 @@ async function play(m){
     stage(TITLES[m],'',`<div class="big">${pc(out.acc)}</div>${starsHTML(out.acc)}${lvLine(d,P.lv[m])}<div class="tip">${tipFor(m,out.acc)}</div>${resList(out.res)}<div class="row" style="justify-content:center"><button class="btn saf" data-play="${m}">یک دور دیگر</button><button class="btn alt" data-nav="home">صفحه‌ی اصلی</button></div>`);
   }catch(e){fail(e)}
 }
+const DOC='این بازی آزمایش پزشکی نیست. ولی اگر در زندگی روزمره هم مدام این‌طور فراموش می‌کنی، یا این مشکل تازه شروع شده یا بدتر می‌شود، با پزشک مشورت کن.';
+function dailyTip(imm,del){
+  const k=Math.round(del*10),n=k?`از هر ده مورد، حدود ${fa(k)} تا یادت ماند`:'تقریباً چیزی یادت نماند';
+  if(del<.5)return`<b>امروز نمره پایین بود:</b> ${n}. یک روز بد چیزی را ثابت نمی‌کند. فردا آرام‌تر برو: بعد از هر معرفی یا تماس چند ثانیه مکث کن و همان را در ذهنت مرور کن.<br><br>${DOC}`;
+  if(imm-del>.15)return'بین یادآوری فوری و چند دقیقه بعد فاصله افتاده؛ یعنی شنیدی ولی تثبیت نشد. ترفند: چند ثانیه بعد از شنیدن، و دوباره یک دقیقه بعد، در ذهنت مرورش کن.';
+  if(del>=.8&&imm>=.8)return'عالی! هم همان لحظه گرفتی، هم چند دقیقه بعد یادت بود. همین را فردا در یک گفتگوی واقعی امتحان کن.';
+  if(del>=.8)return'وقتی جواب درست را دیدی خوب نگهش داشتی، ولی بار اول از خود حرف کمتر یادت مانده بود. تمرین فردا: لحظه‌ی شنیدن فقط به حرف توجه کن و همان‌جا تکرارش کن.';
+  return`<b>متوسط بود:</b> ${n}. فردا همین سطح را با تکرار بلند و تصویر ساختن امتحان کن.`;
+}
 async function between(r,k,acc,what){
   stage('تمرین امروز',dots(4,k),`<p class="q" style="margin:0">مرحله‌ی ${fa(k)} تمام شد</p><div class="big">${pc(acc)}</div><p class="mute">${what} را بلافاصله بعد از شنیدن این‌قدر درست جواب دادی. چند دقیقه‌ی دیگر دوباره از همین‌ها می‌پرسیم؛ پس هر از گاهی در ذهنت مرورشان کن.</p><button class="btn saf" data-a="go">مرحله‌ی بعد</button>`);
   await act(r);
@@ -745,27 +767,31 @@ async function between(r,k,acc,what){
 async function daily(){
   const r=newRun();CUR='play';
   try{
-    await intro(r,'تمرین امروز','۴ مرحله','آشنایی با چند نفر، یک آدرس پشت تلفن، یک پیام، و در آخر: ببینیم بعد از چند دقیقه چه چیزهایی یادت مانده.','درست مثل زندگی واقعی: چیزی می‌شنوی، سرت به کار دیگری گرم می‌شود، و چند دقیقه بعد لازمش داری.','بزن بریم');
+    await intro(r,'تمرین امروز','۴ مرحله','آشنایی با چند نفر، یک آدرس پشت تلفن، یک پیام، و در آخر دوباره از هر سه می‌پرسیم: ببینیم بعد از چند دقیقه چه چیزهایی یادت مانده.','درست مثل زندگی واقعی: چیزی می‌شنوی، سرت به کار دیگری گرم می‌شود، و چند دقیقه بعد لازمش داری.','بزن بریم');
     const la=P.lv.names,a=await namesRound(r,la,'مرحله‌ی ۱: آشنایی'),da=adapt('names',a.acc);record('names',la,a.acc);saveP();
     await between(r,1,a.acc,'اسم‌ها');
     const lb=P.lv.phone,b=await phoneRound(r,lb,true),db=adapt('phone',b.acc);record('phone',lb,b.acc);saveP();
     await between(r,2,b.acc,'آدرس');
     const lc=P.lv.msg,c=await msgRound(r,lc),dc=adapt('msg',c.acc);record('msg',lc,c.acc);saveP();
-    const mins=Math.max(1,Math.round((Date.now()-a.t0)/60000));
-    await intro(r,'مرحله‌ی ۴: یادآوری',`${fa(mins)} دقیقه بعد`,`حدود ${fa(mins)} دقیقه از آشنایی گذشته. ببینیم اسم‌ها و آدرس هنوز یادت هست یا نه.`,'اگر چیزی یادت نیامد، چند ثانیه صبر کن و تصویری را که برایش ساخته بودی به خاطر بیاور.','شروع یادآوری');
-    const fin=[],order=shuffle(a.people),tot=order.length+b.c.items.length;
-    for(let i=0;i<order.length;i++)fin.push(await askName(r,order[i],a.full,a.people,'یادآوری',i,tot));
-    const fr=[];for(let j=0;j<b.c.items.length;j++){const x=await askItem(r,b.c.items[j],'یادآوری',order.length+j,tot,routeHTML(b.c.items,fr));fr.push(x);fin.push(x)}
-    const del=fin.reduce((s,x)=>s+x.score,0)/fin.length,imm=(a.acc+b.acc+c.acc)/3;
+    const ago=x=>Math.round((Date.now()-x.t0)/60000),say=m=>m<1?'کمتر از یک دقیقه':fa(m)+' دقیقه';
+    await intro(r,'مرحله‌ی ۴: یادآوری',`${say(ago(a))} بعد`,'ببینیم اسم‌ها، آدرس و پیام هنوز یادت هست یا نه.','اگر چیزی یادت نیامد، چند ثانیه صبر کن و تصویری را که برایش ساخته بودی به خاطر بیاور.','شروع یادآوری');
+    /* the same items are compared right away and minutes later */
+    const mi=sampleK(c.qs.map((_,i)=>i),3).sort((x,y)=>x-y),avg=l=>l.reduce((s,x)=>s+x.score,0)/l.length;
+    const order=shuffle(a.people),tot=order.length+b.c.items.length+mi.length,na=[],nb=[],nc=[];
+    const ma=ago(a);for(let i=0;i<order.length;i++)na.push(await askName(r,order[i],a.full,a.people,'یادآوری',i,tot));
+    const mb=ago(b);for(const it of b.c.items)nb.push(await askItem(r,fresh(it),'یادآوری',order.length+nb.length,tot,routeHTML(b.c.items,nb)));
+    const mc3=ago(c);for(const i of mi)nc.push(await askItem(r,fresh(c.qs[i]),'یادآوری',order.length+nb.length+nc.length,tot,'<div class="ctx" style="margin:0">پیام تلفنی</div>'));
+    const rows=[['names',la,da,a.acc,avg(na),ma],['phone',lb,db,b.acc,avg(nb),mb],['msg',lc,dc,avg(mi.map(i=>c.res[i])),avg(nc),mc3]];
+    const imm=rows.reduce((s,x)=>s+x[3],0)/3,del=rows.reduce((s,x)=>s+x[4],0)/3;
     record('daily',Math.round((la+lb+lc)/3),imm,{del:Math.round(del*100)});saveP();
-    const gap=imm-del;
     stage('نتیجه‌ی امروز','',`<h2 style="margin:0">تمرین امروز تمام شد</h2>
     <div class="res" style="gap:14px">
-      <div><div class="row" style="justify-content:space-between"><b>بلافاصله بعد از شنیدن</b><b>${pc(imm)}</b></div><div class="bar" style="height:16px"><i style="width:${imm*100}%"></i></div></div>
-      <div><div class="row" style="justify-content:space-between"><b>${fa(mins)} دقیقه بعد</b><b>${pc(del)}</b></div><div class="bar" style="height:16px"><i style="width:${del*100}%;background:var(--saf)"></i></div></div>
+      <div><div class="row" style="justify-content:space-between"><b>همان لحظه</b><b>${pc(imm)}</b></div><div class="bar" style="height:16px"><i style="width:${imm*100}%"></i></div></div>
+      <div><div class="row" style="justify-content:space-between"><b>چند دقیقه بعد</b><b>${pc(del)}</b></div><div class="bar" style="height:16px"><i style="width:${del*100}%;background:var(--saf)"></i></div></div>
+      <p class="note" style="margin:0">بین این دو مرحله جواب‌های درست را هم دیده‌ای؛ پس عدد دوم فقط نتیجه‌ی بار اول نیست.</p>
     </div>
-    <div class="tip">${gap>.15?'بین یادآوری فوری و چند دقیقه بعد فاصله افتاده؛ یعنی اطلاعات وارد ذهن شده ولی تثبیت نشده. ترفند: چند ثانیه بعد از شنیدن، و دوباره یک دقیقه بعد، در ذهنت مرورش کن.':del>=.8?'عالی! چیزهایی که شنیدی بعد از چند دقیقه هم سر جایشان بودند. همین را فردا در یک گفتگوی واقعی امتحان کن.':'خوب است. با هر روز تمرین، عدد دوم (چند دقیقه بعد) باید به عدد اول نزدیک‌تر شود.'}</div>
-    <div class="res">${[['names',la,da],['phone',lb,db],['msg',lc,dc]].map(([m,l,d])=>`<div class="it"><span class="mk ${d>0?'y':d<0?'n':'h'}" aria-hidden="true">${d>0?'↑':d<0?'↓':'='}</span><div><b>${TITLES[m]}</b><div class="mute" style="font-size:14px">سطح ${fa(l)}${d?` ← ${fa(l+d)}`:''}</div></div></div>`).join('')}</div>
+    <div class="tip">${dailyTip(imm,del)}</div>
+    <div class="res">${rows.map(([m,l,d,x,y,mn])=>`<div class="it"><span class="mk ${y>=.8?'y':y>=.5?'h':'n'}" aria-hidden="true">${y>=.8?'✓':y>=.5?'½':'✗'}</span><div><b>${TITLES[m]}</b><div class="mute" style="font-size:14px">همان لحظه ${pc(x)} · ${say(mn)} بعد ${pc(y)}</div><div class="mute" style="font-size:14px">سطح ${fa(l)}${d?` ← ${fa(l+d)}`:''}</div></div></div>`).join('')}</div>
     <p class="chip">${fa(streak())} روز پشت سر هم تمرین</p>
     <div class="row" style="justify-content:center"><button class="btn saf" data-nav="prog">دیدن پیشرفت</button><button class="btn alt" data-nav="home">صفحه‌ی اصلی</button></div>`);
   }catch(e){fail(e)}
@@ -784,6 +810,17 @@ function voiceStatus(){
   if(m==='browser')return'صدای فارسی مرورگر فعال است: جمله‌ها را می‌شنوی.';
   return S.voice==='flash'?'حالت نوشتاری انتخاب شده: جمله‌ها تکه‌تکه نمایش داده می‌شوند و بعد محو می‌شوند.':'هنوز صدای فارسی پیدا نشده؛ جمله‌ها تکه‌تکه نمایش داده می‌شوند و محو می‌شوند. در مرورگر Edge صدای فارسی معمولاً در دسترس است.';
 }
+let VREADY=false;
+function voiceBanner(){
+  if(!VREADY||mode()!=='flash'||S.voice==='flash')return'';
+  const ua=navigator.userAgent,win=/Windows/.test(ua),edge=/Edg\//.test(ua),web=/^https?:$/.test(location.protocol);
+  const how=window.claude?'<p>صدای گوینده در دسترس نیست. صفحه را تازه کن و اگر برای صدا اجازه خواست، قبول کن.</p>'
+    :edge?'<p>صدای فارسی Edge اینترنت می‌خواهد. اینترنت را وصل کن و صفحه را تازه کن.</p>'
+    :!win?'<p>اگر کامپیوتر ویندوزی داری، بازی را آن‌جا با Microsoft Edge باز کن تا جمله‌ها را بشنوی.</p>'
+    :web?`<a class="btn" href="microsoft-edge:${esc(location.href)}">باز کردن در Edge با صدا</a>`
+    :'<p>بازی را ببند و در همان پوشه روی <b>«یادم می‌مونه (با صدا)»</b> دوبار کلیک کن. اگر آن را نداری، روی فایل بازی راست‌کلیک کن و Open with و بعد Microsoft Edge را بزن.</p>';
+  return`<div class="vban" role="status"><b>الان جمله‌ها را می‌خوانی، نمی‌شنوی</b><p>این بازی برای تمرین شنیدن است، ولی ${edge||window.claude?'الان صدایی در دسترس نیست':'این مرورگر صدای فارسی ندارد'}.</p>${how}</div>`;
+}
 function heroSVG(){
   const L=[{g:'f',skin:'#f3c9a8',hair:'#3b2417',hs:0,shirt:'#c2343f',bg:'#ffefc9',scarf:true,sc:'#1d3a8f',glasses:0},{g:'m',skin:'#e0a77c',hair:'#1f1a17',hs:1,shirt:'#1d3a8f',bg:'#fde2e4',glasses:1,beard:true},{g:'f',skin:'#f6d3b3',hair:'#8a5a2b',hs:2,shirt:'#f0a30a',bg:'#dfe9ff',ear:true}];
   const pos=[[38,140,100],[150,96,124],[282,144,100]],bub=[[88,104,'نرگس شیرازی'],[212,54,'آرش کیانی'],[318,108,'پلاک ۱۴، طبقه‌ی دوم']];
@@ -794,7 +831,7 @@ function heroSVG(){
 }
 function home(){
   const st=streak(),done=P.mission.d===today()&&P.mission.done;
-  view.innerHTML=`<section class="hero"><div class="txt"><h1>اسم‌ها، آدرس‌ها و حرف‌ها یادت بماند</h1><p>روزی حدود ده دقیقه: می‌شنوی، سرت به کار دیگری گرم می‌شود، و بعد به یاد می‌آوری؛ درست مثل زندگی واقعی.</p>
+  view.innerHTML=`${voiceBanner()}<section class="hero"><div class="txt"><h1>اسم‌ها، آدرس‌ها و حرف‌ها یادت بماند</h1><p>روزی حدود ده دقیقه: ${mode()==='flash'&&VREADY?'می‌خوانی':'می‌شنوی'}، سرت به کار دیگری گرم می‌شود، و بعد به یاد می‌آوری؛ درست مثل زندگی واقعی.</p>
   <div class="steps"><span>آشنایی با چند نفر</span><span>آدرس پشت تلفن</span><span>پیام تلفنی</span><span>یادآوری چند دقیقه بعد</span></div>
   <div class="row"><button class="btn saf" data-daily>شروع تمرین امروز</button><span class="chip" style="background:rgba(255,255,255,.16);color:#fff">${st?`${fa(st)} روز پشت سر هم`:'اولین روز تمرین'}</span></div></div><div class="pic">${heroSVG()}</div></section>
   <h2 style="margin:26px 0 0">تمرین آزاد</h2>
@@ -810,7 +847,7 @@ function tech(){
   <div class="card"><h3>آدرس پشت تلفن</h3><ol><li><b>تکه‌تکه کن:</b> خیابان اصلی، نشانی، کوچه، پلاک، طبقه. ذهن حدود چهار تکه را راحت نگه می‌دارد.</li><li><b>مسیر را راه برو:</b> خودت را تصور کن که می‌پیچی، از جلوی داروخانه رد می‌شوی و وارد کوچه می‌شوی.</li><li><b>بازگو کن:</b> «پس شریعتی، بعد از پل، کوچه‌ی نسترن، پلاک ۱۸؛ درسته؟» هم تکرار است، هم اشتباه را می‌گیرد.</li><li><b>عدد را معنادار کن:</b> ۱۸ یعنی سن کنکور، ۱۴ یعنی دو تا هفت.</li></ol></div>
   <div class="card"><h3>شماره‌ی تلفن</h3><ol><li>شماره را گروهی بشنو و بگو: ۰۹۱۲، ۳۴۵، ۶۷، ۸۹؛ نه یازده رقم جدا.</li><li>پیش‌شماره را معمولاً می‌دانی؛ تمرکز را روی هفت رقم آخر بگذار.</li><li>هر گروه را یک بار با صدای بلند تکرار کن.</li></ol></div>
   <div class="card"><h3>پیام و موضوع</h3><ol><li>قبل از شنیدن، قالب <b>۵ سؤال</b> را آماده کن: چه کسی؟ چه چیزی؟ کی؟ کجا؟ چه کاری باید بکنم؟</li><li>آخر صحبت، پیام را در یک جمله خلاصه کن و برای گوینده بازگو کن.</li><li>اگر جایی مبهم بود، همان لحظه بپرس؛ سؤال پرسیدن خودش به ثبت شدن کمک می‌کند.</li></ol></div>
-  <div class="card"><h3>چرا چند دقیقه بعد پاک می‌شود؟</h3><p>حافظه‌ی کوتاه‌مدت بدون مرور فقط چند ثانیه تا حدود نیم دقیقه دوام دارد و هر حرف تازه جای قبلی را می‌گیرد. چیزی که بلند تکرار شده، تصویر گرفته و چند بار به یاد آورده شده، ماندگار می‌شود. یادآوری با فاصله (چند ثانیه، یک دقیقه، چند دقیقه بعد) قوی‌ترین تمرین است؛ مرحله‌ی آخر تمرین روزانه برای همین است.</p></div></div>
+  <div class="card"><h3>چرا چند دقیقه بعد پاک می‌شود؟</h3><p>حافظه‌ی کوتاه‌مدت بدون مرور فقط چند ثانیه تا حدود نیم دقیقه دوام دارد و هر حرف تازه جای قبلی را می‌گیرد. چیزی که بلند تکرار شده، تصویر گرفته و چند بار به یاد آورده شده، ماندگار می‌شود. یادآوری با فاصله (چند ثانیه، یک دقیقه، چند دقیقه بعد) قوی‌ترین تمرین است؛ مرحله‌ی آخر تمرین روزانه برای همین است و از اسم‌ها، آدرس و پیام دوباره می‌پرسد.</p></div></div>
   <div class="card" style="margin-top:16px"><h3>دو نکته‌ی واقعی</h3><ul><li>حافظه‌ی خوب یعنی تمرین و ابزار مناسب با هم: هر وقت ممکن است، آدرس یا شماره را همان لحظه یادداشت کن یا بخواه پیامک کنند. این تمرین‌ها برای وقت‌هایی است که قلم دستت نیست.</li><li>کم‌خوابی، استرس و حواس‌پرتی روی حافظه‌ی کوتاه‌مدت اثر زیادی دارند. اگر این مشکل تازه شروع شده یا رو به بدتر شدن است، بهتر است با پزشک مشورت کنی.</li></ul></div>`;
 }
 const fdate=d=>{const [y,m,dd]=d.split('-').map(Number);try{return new Date(y,m-1,dd).toLocaleDateString('fa-IR',{month:'short',day:'numeric'})}catch(e){return fa(d)}};
@@ -830,17 +867,19 @@ function settings(){
   ${AUD.tts?`<h3 style="margin-top:6px">صدای گوینده</h3>${seg('cv',[['','پیش‌فرض'],['buttery','صدای ۱'],['airy','صدای ۲'],['glassy','صدای ۳'],['rounded','صدای ۴']])}`:''}
   <div class="row"><button class="btn tq" type="button" data-test>${I.again}آزمایش صدا</button></div><div class="bubble" id="tb2" style="font-size:18px"><span class="mute">جمله‌ی آزمایشی این‌جا پخش می‌شود.</span></div></div>
   <div class="card"><h3>سرعت گفتن</h3>${seg('rate',[[0.85,'آرام'],[1,'معمولی'],[1.2,'تند']])}</div>
-  <div class="card"><h3>متن جمله‌ها هنگام پخش صدا</h3>${seg('subs',[[false,'پنهان (تمرین واقعی)'],[true,'نمایش']])}<p class="note" style="margin:0">در حالت پنهان، متن تار می‌ماند و با دکمه‌ی «نمایش متن» دیده می‌شود.</p></div>
-  <div class="card"><h3>ایده‌ی تصویرسازی برای اسم‌ها</h3>${seg('hints',[[true,'روشن'],[false,'خاموش']])}<p class="note" style="margin:0">وقتی خودت تصویر ساختن را یاد گرفتی، خاموشش کن.</p></div>
+  <div class="card"><h3>متن جمله‌ها هنگام پخش صدا</h3>${seg('subs',[[false,'پنهان (تمرین واقعی)'],[true,'نمایش']])}<p class="note" style="margin:0">در حالت پنهان، متن و اسم‌ها دیده نمی‌شوند مگر این که خودت دکمه‌ی نمایش را بزنی.</p></div>
+  <div class="card"><h3>ایده‌ی تصویرسازی برای اسم‌ها</h3>${seg('hints',[[true,'روشن'],[false,'خاموش']])}<p class="note" style="margin:0">همراه با دکمه‌ی «دیدن اسم» نشان داده می‌شود. وقتی خودت تصویر ساختن را یاد گرفتی، خاموشش کن.</p></div>
   <div class="card"><h3>بردن پیشرفت به دستگاه دیگر</h3><p class="note" style="margin:0">هر مرورگر پیشرفت خودش را جدا نگه می‌دارد. این‌جا کد پیشرفت را کپی کن و در دستگاه دیگر، در همین بخش بچسبان. پیشرفت آن دستگاه با این کد جایگزین می‌شود.</p>
   <div class="row"><button class="btn alt" type="button" data-export>کپی کد پیشرفت</button></div>
   <label for="impc" style="font-weight:700">چسباندن کد از دستگاه دیگر</label><div class="field"><input type="text" id="impc" dir="ltr" autocomplete="off" spellcheck="false" placeholder="YM1..." style="font-size:15px"><button class="btn" type="button" data-import>وارد کردن</button></div></div>
   <div class="card"><h3>شروع دوباره</h3>${resetAsk?`<div class="confirm"><span>همه‌ی سطح‌ها و سابقه پاک شود؟ این کار برگشت ندارد.</span><button class="btn" type="button" data-reset="yes" style="background:var(--bad)">بله، پاک کن</button><button class="btn ghost" type="button" data-reset="no">نه</button></div>`:'<div><button class="btn ghost" type="button" data-reset="ask">پاک کردن پیشرفت</button></div>'}</div></div>`;
 }
-function refreshVoice(){const v=$('#vstat');if(v)v.textContent=voiceStatus();if(CUR==='set')settings()}
+function refreshVoice(){if(CUR==='home')home();else if(CUR==='set'&&!testing)settings()}
+let testing=false;
 async function testVoice(){
-  const r=RUN,b=$('#tb2');if(!b)return;
+  const r=RUN,b=$('#tb2');if(!b||testing)return;testing=true;
   try{await speak('سلام! من نرگس آهنگر هستم، همکار جدیدتان. خوشبختم.',r,b);const tx=$('[data-tx]',b);if(tx)tx.classList.remove('blur')}catch(e){}
+  testing=false;
 }
 
 /* ---------- moving progress between devices ---------- */
@@ -893,7 +932,7 @@ document.addEventListener('click',e=>{
   if(t.closest('[data-quit]')){go('home');return}
   if(t.closest('[data-daily]')){daily();return}
   const pl=t.closest('[data-play]');if(pl){play(pl.dataset.play);return}
-  const rv=t.closest('[data-reveal]');if(rv){$$('[data-tx]',view).forEach(x=>x.classList.remove('blur'));rv.remove();return}
+  const rv=t.closest('[data-reveal]');if(rv){$$('[data-tx]',view).forEach(x=>x.classList.remove('blur'));$$('[data-hid]',view).forEach(x=>{x.hidden=false});rv.remove();return}
   const tg=t.closest('[data-tog]');if(tg&&!tg.disabled){tg.classList.toggle('sel');tg.setAttribute('aria-pressed',String(tg.classList.contains('sel')));return}
   const mic=t.closest('[data-mic]');if(mic){micToggle(mic);return}
   const st=t.closest('[data-set]');if(st){const k=st.dataset.set,v=st.dataset.val;S[k]=k==='rate'?+v:(v==='true'?true:v==='false'?false:v);saveS();settings();return}
@@ -911,6 +950,7 @@ function caps(){
   dbInit();
 }
 go('home');
+setTimeout(()=>{VREADY=true;refreshVoice()},1800);
 caps();window.addEventListener('load',caps);setTimeout(caps,1500);setTimeout(caps,5000);
 }
 </script>
